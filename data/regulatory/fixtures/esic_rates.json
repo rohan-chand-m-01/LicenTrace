@@ -1,0 +1,37 @@
+{
+  "source_id": "esic_contribution_rates",
+  "authority": "Employees' State Insurance Corporation",
+  "domain": "payroll_esic",
+  "jurisdiction": "IN",
+  "fetched_at": "2026-01-01T00:00:00Z",
+  "regulations": [
+    {
+      "id": "ESIC_EMPLOYER_RATE_2019",
+      "title": "ESI Employer Contribution Rate 3.25%",
+      "notification_number": "ESIC/Adm-08/12/1/2019-Rev-II",
+      "section": "Section 42, ESI Act 1948",
+      "value": 3.25,
+      "unit": "PERCENT_OF_GROSS_WAGES",
+      "description": "The employer's contribution to the Employees' State Insurance Fund shall be three point two five per cent of the wages paid or payable to employees in respect of each wage period, with effect from 1st July 2019.",
+      "effective_date": "2019-07-01",
+      "quote_span": "three point two five per cent of the wages paid or payable to employees in respect of each wage period",
+      "page": 2,
+      "applies_to": ["ESI_REGISTERED"],
+      "state": "ALL"
+    },
+    {
+      "id": "ESIC_EMPLOYEE_RATE_2019",
+      "title": "ESI Employee Contribution Rate 0.75%",
+      "notification_number": "ESIC/Adm-08/12/1/2019-Rev-II",
+      "section": "Section 42, ESI Act 1948",
+      "value": 0.75,
+      "unit": "PERCENT_OF_GROSS_WAGES",
+      "description": "The employee's contribution shall be zero point seven five per cent of wages, with effect from 1st July 2019.",
+      "effective_date": "2019-07-01",
+      "quote_span": "zero point seven five per cent of wages",
+      "page": 2,
+      "applies_to": ["ESI_REGISTERED"],
+      "state": "ALL"
+    }
+  ]
+}

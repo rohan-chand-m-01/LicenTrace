@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1080" viewBox="0 0 1600 1080" role="img" aria-labelledby="title desc">
+  <title id="title">LicenTrace system architecture</title>
+  <desc id="desc">Architecture showing users entering the Next.js workspace, FastAPI coordinating compliance workflows, a dual rail assessment using local Gemma and deterministic cited rules, human review, audit logging, and supporting data stores and regulatory sources.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8fbff"/><stop offset="1" stop-color="#edf4fb"/></linearGradient>
+    <linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#102a43"/><stop offset="1" stop-color="#174d72"/></linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e5f2ff"/><stop offset="1" stop-color="#d6eaff"/></linearGradient>
+    <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e2f8f3"/><stop offset="1" stop-color="#d2f0e8"/></linearGradient>
+    <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0eaff"/><stop offset="1" stop-color="#e7defd"/></linearGradient>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#17324d" flood-opacity=".12"/></filter>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11 Z" fill="#57738d"/></marker>
+    <marker id="arrowTeal" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11 Z" fill="#168a78"/></marker>
+    <style>
+      text{font-family:Inter,Segoe UI,Arial,sans-serif;fill:#18334b}.title{font-size:34px;font-weight:750;letter-spacing:.2px}.subtitle{font-size:17px;fill:#587087}.head{font-size:19px;font-weight:700}.body{font-size:15px;fill:#456078}.small{font-size:13px;fill:#587087}.tiny{font-size:12px;fill:#637c91}.lane{font-size:14px;font-weight:700;letter-spacing:1.5px;fill:#668096}.box{stroke:#c8d8e6;stroke-width:1.5}.line{fill:none;stroke:#57738d;stroke-width:3;marker-end:url(#arrow)}.lineTeal{fill:none;stroke:#168a78;stroke-width:3;marker-end:url(#arrowTeal)}
+    </style>
+  </defs>
+  <rect width="1600" height="1080" rx="28" fill="url(#bg)"/>
+  <text x="70" y="68" class="title">LicenTrace system architecture</text>
+  <text x="70" y="101" class="subtitle">Local first compliance intelligence with cited rules, human review, and an auditable decision path</text>
+
+  <text x="70" y="154" class="lane">ACCESS AND ORCHESTRATION</text>
+  <g filter="url(#shadow)">
+    <rect x="70" y="178" width="270" height="116" rx="18" fill="white" class="box"/>
+    <rect x="390" y="178" width="340" height="116" rx="18" fill="url(#blue)" class="box"/>
+    <rect x="780" y="178" width="360" height="116" rx="18" fill="url(#teal)" class="box"/>
+    <rect x="1190" y="178" width="340" height="116" rx="18" fill="white" class="box"/>
+  </g>
+  <text x="98" y="220" class="head">Business teams</text><text x="98" y="250" class="body">Operators and reviewers</text><text x="98" y="274" class="small">Private documents stay local</text>
+  <text x="420" y="220" class="head">LicenTrace workspace</text><text x="420" y="250" class="body">Next.js and TypeScript</text><text x="420" y="274" class="small">Checks, graph, review, audit</text>
+  <text x="810" y="220" class="head">LicenTrace API</text><text x="810" y="250" class="body">FastAPI service</text><text x="810" y="274" class="small">Auth, validation, workflow coordination</text>
+  <text x="1220" y="220" class="head">Event and task queue</text><text x="1220" y="250" class="body">Redis and WebSocket events</text><text x="1220" y="274" class="small">Updates the workspace in real time</text>
+  <path d="M340 236 H382" class="line"/><path d="M730 236 H772" class="line"/><path d="M1140 236 H1182" class="line"/>
+
+  <text x="70" y="352" class="lane">EVIDENCE AND ASSESSMENT</text>
+  <g filter="url(#shadow)">
+    <rect x="70" y="380" width="300" height="164" rx="18" fill="white" class="box"/>
+    <rect x="420" y="380" width="300" height="164" rx="18" fill="white" class="box"/>
+    <rect x="780" y="365" width="420" height="420" rx="22" fill="#fff" stroke="#a9bed0" stroke-width="2"/>
+    <rect x="820" y="432" width="340" height="126" rx="16" fill="url(#violet)" class="box"/>
+    <rect x="820" y="590" width="340" height="144" rx="16" fill="url(#teal)" class="box"/>
+    <rect x="1260" y="380" width="270" height="164" rx="18" fill="white" class="box"/>
+  </g>
+  <text x="98" y="422" class="head">Source monitoring</text><text x="98" y="454" class="body">IRDA watcher</text><text x="98" y="480" class="small">Official portals and configured sites</text><text x="98" y="507" class="small">Change detection with source evidence</text>
+  <text x="448" y="422" class="head">Document intake</text><text x="448" y="454" class="body">Local extraction and validation</text><text x="448" y="480" class="small">PDF, invoice JSON, payroll CSV</text><text x="448" y="507" class="small">Structured fields remain reviewable</text>
+  <text x="810" y="401" class="head">Dual rail assessment</text><text x="810" y="422" class="small">DRCA compares explanation with validated results</text>
+  <text x="846" y="470" class="head">Rail A · local Gemma 4</text><text x="846" y="500" class="body">Ollama with retrieval augmented context</text><text x="846" y="528" class="small">Explains evidence and drafts suggestions</text>
+  <text x="846" y="628" class="head">Rail B · deterministic engine</text><text x="846" y="660" class="body">GST, PF, ESI, PT, TDS rule evaluation</text><text x="846" y="689" class="small">Cited, versioned Rule Packs provide legal values</text><text x="846" y="716" class="small">No model supplied rates, thresholds, or dates</text>
+  <text x="1288" y="422" class="head">Obligation graph</text><text x="1288" y="454" class="body">COCE cascade analysis</text><text x="1288" y="480" class="small">Connects related obligations</text><text x="1288" y="507" class="small">Surfaces possible downstream impact</text>
+  <path d="M340 294 V340 H220 V372" class="line"/><path d="M560 294 V372" class="line"/><path d="M960 294 V356" class="line"/><path d="M1360 294 V372" class="line"/>
+  <path d="M370 462 H412" class="line"/><path d="M720 462 H772" class="line"/><path d="M1260 462 H1208" class="line"/>
+
+  <text x="70" y="626" class="lane">REVIEW AND RECORD</text>
+  <g filter="url(#shadow)">
+    <rect x="260" y="660" width="360" height="126" rx="18" fill="white" class="box"/>
+    <rect x="700" y="660" width="360" height="126" rx="18" fill="url(#blue)" class="box"/>
+    <rect x="1140" y="660" width="360" height="126" rx="18" fill="white" class="box"/>
+  </g>
+  <text x="290" y="703" class="head">COCE impact cascade</text><text x="290" y="733" class="body">Maps a source change to affected obligations</text><text x="290" y="760" class="small">Creates explainable assessment drafts</text>
+  <text x="730" y="703" class="head">Human review queue</text><text x="730" y="733" class="body">HITL approval before an action takes effect</text><text x="730" y="760" class="small">Not tax advice. Verify with a Chartered Accountant.</text>
+  <text x="1170" y="703" class="head">CAAL audit ledger</text><text x="1170" y="733" class="body">Append only agent action records</text><text x="1170" y="760" class="small">Integrity checked with SHA 256</text>
+  <path d="M900 785 V822 H440 V794" class="line"/><path d="M620 723 H692" class="lineTeal"/><path d="M1060 723 H1132" class="lineTeal"/>
+
+  <text x="70" y="850" class="lane">PERSISTENCE AND LOCAL SUPPORT</text>
+  <g filter="url(#shadow)">
+    <rect x="70" y="878" width="270" height="116" rx="18" fill="white" class="box"/>
+    <rect x="390" y="878" width="270" height="116" rx="18" fill="white" class="box"/>
+    <rect x="710" y="878" width="270" height="116" rx="18" fill="white" class="box"/>
+    <rect x="1030" y="878" width="270" height="116" rx="18" fill="white" class="box"/>
+    <rect x="1350" y="878" width="180" height="116" rx="18" fill="white" class="box"/>
+  </g>
+  <text x="96" y="920" class="head">PostgreSQL</text><text x="96" y="951" class="small">Profiles and workflow records</text>
+  <text x="416" y="920" class="head">ChromaDB</text><text x="416" y="951" class="small">Local regulation retrieval</text>
+  <text x="736" y="920" class="head">Rule Pack registry</text><text x="736" y="951" class="small">Immutable cited versions</text>
+  <text x="1056" y="920" class="head">Mock portals</text><text x="1056" y="951" class="small">Offline integration fixtures</text>
+  <text x="1373" y="920" class="head">Local files</text><text x="1373" y="951" class="small">Source documents</text>
+  <path d="M440 786 V840 H205 V870" class="line"/><path d="M880 786 V840 H525 V870" class="line"/><path d="M1318 786 V840 H845 V870" class="line"/><path d="M220 544 V830 H1165 V870" class="line"/><path d="M570 544 V850 H1440 V870" class="line"/>
+  <text x="70" y="1038" class="tiny">Local Gemma is the default assistant. Remote model fallback is opt in. Deterministic rule evaluation works independently of model availability.</text>
+</svg>

@@ -1,0 +1,5774 @@
+{
+  "description": "Immutable, content-addressed Rule Pack artifact for LicenTrace. All Indian compliance rules (GST, TDS, PF, ESIC, PT, Labour) are expressed as RulePack documents conforming to this schema.",
+  "properties": {
+    "schema_version": {
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "pack_id": {
+      "default": "",
+      "description": "Human-readable identifier, e.g. gst-2026-q1",
+      "title": "Pack Id",
+      "type": "string"
+    },
+    "content_id": {
+      "default": "",
+      "description": "SHA-256 of canonical JSON (auto-computed when empty)",
+      "title": "Content Id",
+      "type": "string"
+    },
+    "domain": {
+      "$ref": "#/$defs/Domain"
+    },
+    "jurisdiction": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Jurisdiction"
+        }
+      ],
+      "default": "IN"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "description": {
+      "default": "",
+      "title": "Description",
+      "type": "string"
+    },
+    "effective_date": {
+      "format": "date",
+      "title": "Effective Date",
+      "type": "string"
+    },
+    "deprecated_date": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Deprecated Date"
+    },
+    "rules": {
+      "items": {
+        "$ref": "#/$defs/Rule"
+      },
+      "title": "Rules",
+      "type": "array"
+    },
+    "legal_references": {
+      "items": {
+        "$ref": "#/$defs/LegalReference"
+      },
+      "title": "Legal References",
+      "type": "array"
+    },
+    "citations": {
+      "items": {
+        "$ref": "#/$defs/Citation"
+      },
+      "title": "Citations",
+      "type": "array"
+    },
+    "review": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReviewRecord"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "provenance": {
+      "$ref": "#/$defs/Provenance"
+    },
+    "changelog": {
+      "items": {
+        "$ref": "#/$defs/ChangelogEntry"
+      },
+      "title": "Changelog",
+      "type": "array"
+    },
+    "signature": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Ed25519Signature"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "domain",
+    "title",
+    "effective_date"
+  ],
+  "title": "LicenTrace RulePack",
+  "type": "object",
+  "$defs": {
+    "AddNode": {
+      "properties": {
+        "op": {
+          "const": "add",
+          "enum": [
+            "add"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "args": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "add": "#/$defs/AddNode",
+                "and": "#/$defs/AndNode",
+                "between": "#/$defs/BetweenNode",
+                "coalesce": "#/$defs/CoalesceNode",
+                "const": "#/$defs/ConstNode",
+                "date_add": "#/$defs/DateAddNode",
+                "date_diff": "#/$defs/DateDiffNode",
+                "div": "#/$defs/DivNode",
+                "eq": "#/$defs/EqNode",
+                "gt": "#/$defs/GtNode",
+                "gte": "#/$defs/GteNode",
+                "in": "#/$defs/InNode",
+                "lt": "#/$defs/LtNode",
+                "lte": "#/$defs/LteNode",
+                "max": "#/$defs/MaxNode",
+                "min": "#/$defs/MinNode",
+                "mul": "#/$defs/MulNode",
+                "ne": "#/$defs/NeNode",
+                "not": "#/$defs/NotNode",
+                "or": "#/$defs/OrNode",
+                "round": "#/$defs/RoundNode",
+                "sub": "#/$defs/SubNode",
+                "var": "#/$defs/VarNode"
+              },
+              "propertyName": "op"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/AndNode"
+              },
+              {
+                "$ref": "#/$defs/OrNode"
+              },
+              {
+                "$ref": "#/$defs/NotNode"
+              },
+              {
+                "$ref": "#/$defs/EqNode"
+              },
+              {
+                "$ref": "#/$defs/NeNode"
+              },
+              {
+                "$ref": "#/$defs/LtNode"
+              },
+              {
+                "$ref": "#/$defs/LteNode"
+              },
+              {
+                "$ref": "#/$defs/GtNode"
+              },
+              {
+                "$ref": "#/$defs/GteNode"
+              },
+              {
+                "$ref": "#/$defs/InNode"
+              },
+              {
+                "$ref": "#/$defs/BetweenNode"
+              },
+              {
+                "$ref": "#/$defs/AddNode"
+              },
+              {
+                "$ref": "#/$defs/SubNode"
+              },
+              {
+                "$ref": "#/$defs/MulNode"
+              },
+              {
+                "$ref": "#/$defs/DivNode"
+              },
+              {
+                "$ref": "#/$defs/MinNode"
+              },
+              {
+                "$ref": "#/$defs/MaxNode"
+              },
+              {
+                "$ref": "#/$defs/RoundNode"
+              },
+              {
+                "$ref": "#/$defs/DateAddNode"
+              },
+              {
+                "$ref": "#/$defs/DateDiffNode"
+              },
+              {
+                "$ref": "#/$defs/CoalesceNode"
+              },
+              {
+                "$ref": "#/$defs/VarNode"
+              },
+              {
+                "$ref": "#/$defs/ConstNode"
+              }
+            ]
+          },
+          "minItems": 2,
+          "title": "Args",
+          "type": "array"
+        }
+      },
+      "required": [
+        "op",
+        "args"
+      ],
+      "title": "AddNode",
+      "type": "object"
+    },
+    "AndNode": {
+      "properties": {
+        "op": {
+          "const": "and",
+          "enum": [
+            "and"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "args": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "add": "#/$defs/AddNode",
+                "and": "#/$defs/AndNode",
+                "between": "#/$defs/BetweenNode",
+                "coalesce": "#/$defs/CoalesceNode",
+                "const": "#/$defs/ConstNode",
+                "date_add": "#/$defs/DateAddNode",
+                "date_diff": "#/$defs/DateDiffNode",
+                "div": "#/$defs/DivNode",
+                "eq": "#/$defs/EqNode",
+                "gt": "#/$defs/GtNode",
+                "gte": "#/$defs/GteNode",
+                "in": "#/$defs/InNode",
+                "lt": "#/$defs/LtNode",
+                "lte": "#/$defs/LteNode",
+                "max": "#/$defs/MaxNode",
+                "min": "#/$defs/MinNode",
+                "mul": "#/$defs/MulNode",
+                "ne": "#/$defs/NeNode",
+                "not": "#/$defs/NotNode",
+                "or": "#/$defs/OrNode",
+                "round": "#/$defs/RoundNode",
+                "sub": "#/$defs/SubNode",
+                "var": "#/$defs/VarNode"
+              },
+              "propertyName": "op"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/AndNode"
+              },
+              {
+                "$ref": "#/$defs/OrNode"
+              },
+              {
+                "$ref": "#/$defs/NotNode"
+              },
+              {
+                "$ref": "#/$defs/EqNode"
+              },
+              {
+                "$ref": "#/$defs/NeNode"
+              },
+              {
+                "$ref": "#/$defs/LtNode"
+              },
+              {
+                "$ref": "#/$defs/LteNode"
+              },
+              {
+                "$ref": "#/$defs/GtNode"
+              },
+              {
+                "$ref": "#/$defs/GteNode"
+              },
+              {
+                "$ref": "#/$defs/InNode"
+              },
+              {
+                "$ref": "#/$defs/BetweenNode"
+              },
+              {
+                "$ref": "#/$defs/AddNode"
+              },
+              {
+                "$ref": "#/$defs/SubNode"
+              },
+              {
+                "$ref": "#/$defs/MulNode"
+              },
+              {
+                "$ref": "#/$defs/DivNode"
+              },
+              {
+                "$ref": "#/$defs/MinNode"
+              },
+              {
+                "$ref": "#/$defs/MaxNode"
+              },
+              {
+                "$ref": "#/$defs/RoundNode"
+              },
+              {
+                "$ref": "#/$defs/DateAddNode"
+              },
+              {
+                "$ref": "#/$defs/DateDiffNode"
+              },
+              {
+                "$ref": "#/$defs/CoalesceNode"
+              },
+              {
+                "$ref": "#/$defs/VarNode"
+              },
+              {
+                "$ref": "#/$defs/ConstNode"
+              }
+            ]
+          },
+          "minItems": 2,
+          "title": "Args",
+          "type": "array"
+        }
+      },
+      "required": [
+        "op",
+        "args"
+      ],
+      "title": "AndNode",
+      "type": "object"
+    },
+    "BetweenNode": {
+      "properties": {
+        "op": {
+          "const": "between",
+          "enum": [
+            "between"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "value": {
+          "discriminator": {
+            "mapping": {
+              "add": "#/$defs/AddNode",
+              "and": "#/$defs/AndNode",
+              "between": "#/$defs/BetweenNode",
+              "coalesce": "#/$defs/CoalesceNode",
+              "const": "#/$defs/ConstNode",
+              "date_add": "#/$defs/DateAddNode",
+              "date_diff": "#/$defs/DateDiffNode",
+              "div": "#/$defs/DivNode",
+              "eq": "#/$defs/EqNode",
+              "gt": "#/$defs/GtNode",
+              "gte": "#/$defs/GteNode",
+              "in": "#/$defs/InNode",
+              "lt": "#/$defs/LtNode",
+              "lte": "#/$defs/LteNode",
+              "max": "#/$defs/MaxNode",
+              "min": "#/$defs/MinNode",
+              "mul": "#/$defs/MulNode",
+              "ne": "#/$defs/NeNode",
+              "not": "#/$defs/NotNode",
+              "or": "#/$defs/OrNode",
+              "round": "#/$defs/RoundNode",
+              "sub": "#/$defs/SubNode",
+              "var": "#/$defs/VarNode"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AndNode"
+            },
+            {
+              "$ref": "#/$defs/OrNode"
+            },
+            {
+              "$ref": "#/$defs/NotNode"
+            },
+            {
+              "$ref": "#/$defs/EqNode"
+            },
+            {
+              "$ref": "#/$defs/NeNode"
+            },
+            {
+              "$ref": "#/$defs/LtNode"
+            },
+            {
+              "$ref": "#/$defs/LteNode"
+            },
+            {
+              "$ref": "#/$defs/GtNode"
+            },
+            {
+              "$ref": "#/$defs/GteNode"
+            },
+            {
+              "$ref": "#/$defs/InNode"
+            },
+            {
+              "$ref": "#/$defs/BetweenNode"
+            },
+            {
+              "$ref": "#/$defs/AddNode"
+            },
+            {
+              "$ref": "#/$defs/SubNode"
+            },
+            {
+              "$ref": "#/$defs/MulNode"
+            },
+            {
+              "$ref": "#/$defs/DivNode"
+            },
+            {
+              "$ref": "#/$defs/MinNode"
+            },
+            {
+              "$ref": "#/$defs/MaxNode"
+            },
+            {
+              "$ref": "#/$defs/RoundNode"
+            },
+            {
+              "$ref": "#/$defs/DateAddNode"
+            },
+            {
+              "$ref": "#/$defs/DateDiffNode"
+            },
+            {
+              "$ref": "#/$defs/CoalesceNode"
+            },
+            {
+              "$ref": "#/$defs/VarNode"
+            },
+            {
+              "$ref": "#/$defs/ConstNode"
+            }
+          ],
+          "title": "Value"
+        },
+        "low": {
+          "discriminator": {
+            "mapping": {
+              "add": "#/$defs/AddNode",
+              "and": "#/$defs/AndNode",
+              "between": "#/$defs/BetweenNode",
+              "coalesce": "#/$defs/CoalesceNode",
+              "const": "#/$defs/ConstNode",
+              "date_add": "#/$defs/DateAddNode",
+              "date_diff": "#/$defs/DateDiffNode",
+              "div": "#/$defs/DivNode",
+              "eq": "#/$defs/EqNode",
+              "gt": "#/$defs/GtNode",
+              "gte": "#/$defs/GteNode",
+              "in": "#/$defs/InNode",
+              "lt": "#/$defs/LtNode",
+              "lte": "#/$defs/LteNode",
+              "max": "#/$defs/MaxNode",
+              "min": "#/$defs/MinNode",
+              "mul": "#/$defs/MulNode",
+              "ne": "#/$defs/NeNode",
+              "not": "#/$defs/NotNode",
+              "or": "#/$defs/OrNode",
+              "round": "#/$defs/RoundNode",
+              "sub": "#/$defs/SubNode",
+              "var": "#/$defs/VarNode"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AndNode"
+            },
+            {
+              "$ref": "#/$defs/OrNode"
+            },
+            {
+              "$ref": "#/$defs/NotNode"
+            },
+            {
+              "$ref": "#/$defs/EqNode"
+            },
+            {
+              "$ref": "#/$defs/NeNode"
+            },
+            {
+              "$ref": "#/$defs/LtNode"
+            },
+            {
+              "$ref": "#/$defs/LteNode"
+            },
+            {
+              "$ref": "#/$defs/GtNode"
+            },
+            {
+              "$ref": "#/$defs/GteNode"
+            },
+            {
+              "$ref": "#/$defs/InNode"
+            },
+            {
+              "$ref": "#/$defs/BetweenNode"
+            },
+            {
+              "$ref": "#/$defs/AddNode"
+            },
+            {
+              "$ref": "#/$defs/SubNode"
+            },
+            {
+              "$ref": "#/$defs/MulNode"
+            },
+            {
+              "$ref": "#/$defs/DivNode"
+            },
+            {
+              "$ref": "#/$defs/MinNode"
+            },
+            {
+              "$ref": "#/$defs/MaxNode"
+            },
+            {
+              "$ref": "#/$defs/RoundNode"
+            },
+            {
+              "$ref": "#/$defs/DateAddNode"
+            },
+            {
+              "$ref": "#/$defs/DateDiffNode"
+            },
+            {
+              "$ref": "#/$defs/CoalesceNode"
+            },
+            {
+              "$ref": "#/$defs/VarNode"
+            },
+            {
+              "$ref": "#/$defs/ConstNode"
+            }
+          ],
+          "title": "Low"
+        },
+        "high": {
+          "discriminator": {
+            "mapping": {
+              "add": "#/$defs/AddNode",
+              "and": "#/$defs/AndNode",
+              "between": "#/$defs/BetweenNode",
+              "coalesce": "#/$defs/CoalesceNode",
+              "const": "#/$defs/ConstNode",
+              "date_add": "#/$defs/DateAddNode",
+              "date_diff": "#/$defs/DateDiffNode",
+              "div": "#/$defs/DivNode",
+              "eq": "#/$defs/EqNode",
+              "gt": "#/$defs/GtNode",
+              "gte": "#/$defs/GteNode",
+              "in": "#/$defs/InNode",
+              "lt": "#/$defs/LtNode",
+              "lte": "#/$defs/LteNode",
+              "max": "#/$defs/MaxNode",
+              "min": "#/$defs/MinNode",
+              "mul": "#/$defs/MulNode",
+              "ne": "#/$defs/NeNode",
+              "not": "#/$defs/NotNode",
+              "or": "#/$defs/OrNode",
+              "round": "#/$defs/RoundNode",
+              "sub": "#/$defs/SubNode",
+              "var": "#/$defs/VarNode"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AndNode"
+            },
+            {
+              "$ref": "#/$defs/OrNode"
+            },
+            {
+              "$ref": "#/$defs/NotNode"
+            },
+            {
+              "$ref": "#/$defs/EqNode"
+            },
+            {
+              "$ref": "#/$defs/NeNode"
+            },
+            {
+              "$ref": "#/$defs/LtNode"
+            },
+            {
+              "$ref": "#/$defs/LteNode"
+            },
+            {
+              "$ref": "#/$defs/GtNode"
+            },
+            {
+              "$ref": "#/$defs/GteNode"
+            },
+            {
+              "$ref": "#/$defs/InNode"
+            },
+            {
+              "$ref": "#/$defs/BetweenNode"
+            },
+            {
+              "$ref": "#/$defs/AddNode"
+            },
+            {
+              "$ref": "#/$defs/SubNode"
+            },
+            {
+              "$ref": "#/$defs/MulNode"
+            },
+            {
+              "$ref": "#/$defs/DivNode"
+            },
+            {
+              "$ref": "#/$defs/MinNode"
+            },
+            {
+              "$ref": "#/$defs/MaxNode"
+            },
+            {
+              "$ref": "#/$defs/RoundNode"
+            },
+            {
+              "$ref": "#/$defs/DateAddNode"
+            },
+            {
+              "$ref": "#/$defs/DateDiffNode"
+            },
+            {
+              "$ref": "#/$defs/CoalesceNode"
+            },
+            {
+              "$ref": "#/$defs/VarNode"
+            },
+            {
+              "$ref": "#/$defs/ConstNode"
+            }
+          ],
+          "title": "High"
+        }
+      },
+      "required": [
+        "op",
+        "value",
+        "low",
+        "high"
+      ],
+      "title": "BetweenNode",
+      "type": "object"
+    },
+    "Calculation": {
+      "description": "A named intermediate or final monetary calculation.",
+      "properties": {
+        "name": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "expression": {
+          "discriminator": {
+            "mapping": {
+              "add": "#/$defs/AddNode",
+              "and": "#/$defs/AndNode",
+              "between": "#/$defs/BetweenNode",
+              "coalesce": "#/$defs/CoalesceNode",
+              "const": "#/$defs/ConstNode",
+              "date_add": "#/$defs/DateAddNode",
+              "date_diff": "#/$defs/DateDiffNode",
+              "div": "#/$defs/DivNode",
+              "eq": "#/$defs/EqNode",
+              "gt": "#/$defs/GtNode",
+              "gte": "#/$defs/GteNode",
+              "in": "#/$defs/InNode",
+              "lt": "#/$defs/LtNode",
+              "lte": "#/$defs/LteNode",
+              "max": "#/$defs/MaxNode",
+              "min": "#/$defs/MinNode",
+              "mul": "#/$defs/MulNode",
+              "ne": "#/$defs/NeNode",
+              "not": "#/$defs/NotNode",
+              "or": "#/$defs/OrNode",
+              "round": "#/$defs/RoundNode",
+              "sub": "#/$defs/SubNode",
+              "var": "#/$defs/VarNode"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AndNode"
+            },
+            {
+              "$ref": "#/$defs/OrNode"
+            },
+            {
+              "$ref": "#/$defs/NotNode"
+            },
+            {
+              "$ref": "#/$defs/EqNode"
+            },
+            {
+              "$ref": "#/$defs/NeNode"
+            },
+            {
+              "$ref": "#/$defs/LtNode"
+            },
+            {
+              "$ref": "#/$defs/LteNode"
+            },
+            {
+              "$ref": "#/$defs/GtNode"
+            },
+            {
+              "$ref": "#/$defs/GteNode"
+            },
+            {
+              "$ref": "#/$defs/InNode"
+            },
+            {
+              "$ref": "#/$defs/BetweenNode"
+            },
+            {
+              "$ref": "#/$defs/AddNode"
+            },
+            {
+              "$ref": "#/$defs/SubNode"
+            },
+            {
+              "$ref": "#/$defs/MulNode"
+            },
+            {
+              "$ref": "#/$defs/DivNode"
+            },
+            {
+              "$ref": "#/$defs/MinNode"
+            },
+            {
+              "$ref": "#/$defs/MaxNode"
+            },
+            {
+              "$ref": "#/$defs/RoundNode"
+            },
+            {
+              "$ref": "#/$defs/DateAddNode"
+            },
+            {
+              "$ref": "#/$defs/DateDiffNode"
+            },
+            {
+              "$ref": "#/$defs/CoalesceNode"
+            },
+            {
+              "$ref": "#/$defs/VarNode"
+            },
+            {
+              "$ref": "#/$defs/ConstNode"
+            }
+          ],
+          "title": "Expression"
+        },
+        "unit": {
+          "default": "INR",
+          "title": "Unit",
+          "type": "string"
+        },
+        "rounding": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/RoundingMode"
+            }
+          ],
+          "default": "ROUND_HALF_UP"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "expression"
+      ],
+      "title": "Calculation",
+      "type": "object"
+    },
+    "ChangelogEntry": {
+      "properties": {
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "author": {
+          "title": "Author",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "date",
+        "author",
+        "description"
+      ],
+      "title": "ChangelogEntry",
+      "type": "object"
+    },
+    "Citation": {
+      "description": "A traceable primary source that provides evidence for the rule.",
+      "properties": {
+        "source_title": {
+          "title": "Source Title",
+          "type": "string"
+        },
+        "issuing_authority": {
+          "title": "Issuing Authority",
+          "type": "string"
+        },
+        "notification_number": {
+          "default": "",
+          "title": "Notification Number",
+          "type": "string"
+        },
+        "issue_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Issue Date"
+        },
+        "url": {
+          "default": "",
+          "title": "Url",
+          "type": "string"
+        },
+        "page": {
+          "default": "",
+          "title": "Page",
+          "type": "string"
+        },
+        "paragraph": {
+          "default": "",
+          "title": "Paragraph",
+          "type": "string"
+        },
+        "quote_span": {
+          "default": "",
+          "title": "Quote Span",
+          "type": "string"
+        },
+        "bbox": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bbox"
+        },
+        "source_sha256": {
+          "default": "",
+          "title": "Source Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_title",
+        "issuing_authority"
+      ],
+      "title": "Citation",
+      "type": "object"
+    },
+    "CoalesceNode": {
+      "description": "Return the first non-null value from args.",
+      "properties": {
+        "op": {
+          "const": "coalesce",
+          "enum": [
+            "coalesce"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "args": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "add": "#/$defs/AddNode",
+                "and": "#/$defs/AndNode",
+                "between": "#/$defs/BetweenNode",
+                "coalesce": "#/$defs/CoalesceNode",
+                "const": "#/$defs/ConstNode",
+                "date_add": "#/$defs/DateAddNode",
+                "date_diff": "#/$defs/DateDiffNode",
+                "div": "#/$defs/DivNode",
+                "eq": "#/$defs/EqNode",
+                "gt": "#/$defs/GtNode",
+                "gte": "#/$defs/GteNode",
+                "in": "#/$defs/InNode",
+                "lt": "#/$defs/LtNode",
+                "lte": "#/$defs/LteNode",
+                "max": "#/$defs/MaxNode",
+                "min": "#/$defs/MinNode",
+                "mul": "#/$defs/MulNode",
+                "ne": "#/$defs/NeNode",
+                "not": "#/$defs/NotNode",
+                "or": "#/$defs/OrNode",
+                "round": "#/$defs/RoundNode",
+                "sub": "#/$defs/SubNode",
+                "var": "#/$defs/VarNode"
+              },
+              "propertyName": "op"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/AndNode"
+              },
+              {
+                "$ref": "#/$defs/OrNode"
+              },
+              {
+                "$ref": "#/$defs/NotNode"
+              },
+              {
+                "$ref": "#/$defs/EqNode"
+              },
+              {
+                "$ref": "#/$defs/NeNode"
+              },
+              {
+                "$ref": "#/$defs/LtNode"
+              },
+              {
+                "$ref": "#/$defs/LteNode"
+              },
+              {
+                "$ref": "#/$defs/GtNode"
+              },
+              {
+                "$ref": "#/$defs/GteNode"
+              },
+              {
+                "$ref": "#/$defs/InNode"
+              },
+              {
+                "$ref": "#/$defs/BetweenNode"
+              },
+              {
+                "$ref": "#/$defs/AddNode"
+              },
+              {
+                "$ref": "#/$defs/SubNode"
+              },
+              {
+                "$ref": "#/$defs/MulNode"
+              },
+              {
+                "$ref": "#/$defs/DivNode"
+              },
+              {
+                "$ref": "#/$defs/MinNode"
+              },
+              {
+                "$ref": "#/$defs/MaxNode"
+              },
+              {
+                "$ref": "#/$defs/RoundNode"
+              },
+              {
+                "$ref": "#/$defs/DateAddNode"
+              },
+              {
+                "$ref": "#/$defs/DateDiffNode"
+              },
+              {
+                "$ref": "#/$defs/CoalesceNode"
+              },
+              {
+                "$ref": "#/$defs/VarNode"
+              },
+              {
+                "$ref": "#/$defs/ConstNode"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "Args",
+          "type": "array"
+        }
+      },
+      "required": [
+        "op",
+        "args"
+      ],
+      "title": "CoalesceNode",
+      "type": "object"
+    },
+    "Condition": {
+      "description": "A single when→outcome branch in a rule's decision logic.",
+      "properties": {
+        "label": {
+          "default": "",
+          "title": "Label",
+          "type": "string"
+        },
+        "when": {
+          "discriminator": {
+            "mapping": {
+              "add": "#/$defs/AddNode",
+              "and": "#/$defs/AndNode",
+              "between": "#/$defs/BetweenNode",
+              "coalesce": "#/$defs/CoalesceNode",
+              "const": "#/$defs/ConstNode",
+              "date_add": "#/$defs/DateAddNode",
+              "date_diff": "#/$defs/DateDiffNode",
+              "div": "#/$defs/DivNode",
+              "eq": "#/$defs/EqNode",
+              "gt": "#/$defs/GtNode",
+              "gte": "#/$defs/GteNode",
+              "in": "#/$defs/InNode",
+              "lt": "#/$defs/LtNode",
+              "lte": "#/$defs/LteNode",
+              "max": "#/$defs/MaxNode",
+              "min": "#/$defs/MinNode",
+              "mul": "#/$defs/MulNode",
+              "ne": "#/$defs/NeNode",
+              "not": "#/$defs/NotNode",
+              "or": "#/$defs/OrNode",
+              "round": "#/$defs/RoundNode",
+              "sub": "#/$defs/SubNode",
+              "var": "#/$defs/VarNode"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AndNode"
+            },
+            {
+              "$ref": "#/$defs/OrNode"
+            },
+            {
+              "$ref": "#/$defs/NotNode"
+            },
+            {
+              "$ref": "#/$defs/EqNode"
+            },
+            {
+              "$ref": "#/$defs/NeNode"
+            },
+            {
+              "$ref": "#/$defs/LtNode"
+            },
+            {
+              "$ref": "#/$defs/LteNode"
+            },
+            {
+              "$ref": "#/$defs/GtNode"
+            },
+            {
+              "$ref": "#/$defs/GteNode"
+            },
+            {
+              "$ref": "#/$defs/InNode"
+            },
+            {
+              "$ref": "#/$defs/BetweenNode"
+            },
+            {
+              "$ref": "#/$defs/AddNode"
+            },
+            {
+              "$ref": "#/$defs/SubNode"
+            },
+            {
+              "$ref": "#/$defs/MulNode"
+            },
+            {
+              "$ref": "#/$defs/DivNode"
+            },
+            {
+              "$ref": "#/$defs/MinNode"
+            },
+            {
+              "$ref": "#/$defs/MaxNode"
+            },
+            {
+              "$ref": "#/$defs/RoundNode"
+            },
+            {
+              "$ref": "#/$defs/DateAddNode"
+            },
+            {
+              "$ref": "#/$defs/DateDiffNode"
+            },
+            {
+              "$ref": "#/$defs/CoalesceNode"
+            },
+            {
+              "$ref": "#/$defs/VarNode"
+            },
+            {
+              "$ref": "#/$defs/ConstNode"
+            }
+          ],
+          "title": "When"
+        },
+        "outcome": {
+          "title": "Outcome",
+          "type": "object"
+        }
+      },
+      "required": [
+        "when",
+        "outcome"
+      ],
+      "title": "Condition",
+      "type": "object"
+    },
+    "ConfidenceRecord": {
+      "properties": {
+        "score": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Score",
+          "type": "number"
+        },
+        "rationale": {
+          "default": "",
+          "title": "Rationale",
+          "type": "string"
+        }
+      },
+      "title": "ConfidenceRecord",
+      "type": "object"
+    },
+    "ConstNode": {
+      "description": "Literal scalar value (int, float, Decimal, str, bool, date).",
+      "properties": {
+        "op": {
+          "const": "const",
+          "enum": [
+            "const"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "op",
+        "value"
+      ],
+      "title": "ConstNode",
+      "type": "object"
+    },
+    "DateAddNode": {
+      "description": "Add ``days`` or ``months`` to a date expression.",
+      "properties": {
+        "op": {
+          "const": "date_add",
+          "enum": [
+            "date_add"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "base": {
+          "discriminator": {
+            "mapping": {
+              "add": "#/$defs/AddNode",
+              "and": "#/$defs/AndNode",
+              "between": "#/$defs/BetweenNode",
+              "coalesce": "#/$defs/CoalesceNode",
+              "const": "#/$defs/ConstNode",
+              "date_add": "#/$defs/DateAddNode",
+              "date_diff": "#/$defs/DateDiffNode",
+              "div": "#/$defs/DivNode",
+              "eq": "#/$defs/EqNode",
+              "gt": "#/$defs/GtNode",
+              "gte": "#/$defs/GteNode",
+              "in": "#/$defs/InNode",
+              "lt": "#/$defs/LtNode",
+              "lte": "#/$defs/LteNode",
+              "max": "#/$defs/MaxNode",
+              "min": "#/$defs/MinNode",
+              "mul": "#/$defs/MulNode",
+              "ne": "#/$defs/NeNode",
+              "not": "#/$defs/NotNode",
+              "or": "#/$defs/OrNode",
+              "round": "#/$defs/RoundNode",
+              "sub": "#/$defs/SubNode",
+              "var": "#/$defs/VarNode"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AndNode"
+            },
+            {
+              "$ref": "#/$defs/OrNode"
+            },
+            {
+              "$ref": "#/$defs/NotNode"
+            },
+            {
+              "$ref": "#/$defs/EqNode"
+            },
+            {
+              "$ref": "#/$defs/NeNode"
+            },
+            {
+              "$ref": "#/$defs/LtNode"
+            },
+            {
+              "$ref": "#/$defs/LteNode"
+            },
+            {
+              "$ref": "#/$defs/GtNode"
+            },
+            {
+              "$ref": "#/$defs/GteNode"
+            },
+            {
+              "$ref": "#/$defs/InNode"
+            },
+            {
+              "$ref": "#/$defs/BetweenNode"
+            },
+            {
+              "$ref": "#/$defs/AddNode"
+            },
+            {
+              "$ref": "#/$defs/SubNode"
+            },
+            {
+              "$ref": "#/$defs/MulNode"
+            },
+            {
+              "$ref": "#/$defs/DivNode"
+            },
+            {
+              "$ref": "#/$defs/MinNode"
+            },
+            {
+              "$ref": "#/$defs/MaxNode"
+            },
+            {
+              "$ref": "#/$defs/RoundNode"
+            },
+            {
+              "$ref": "#/$defs/DateAddNode"
+            },
+            {
+              "$ref": "#/$defs/DateDiffNode"
+            },
+            {
+              "$ref": "#/$defs/CoalesceNode"
+            },
+            {
+              "$ref": "#/$defs/VarNode"
+            },
+            {
+              "$ref": "#/$defs/ConstNode"
+            }
+          ],
+          "title": "Base"
+        },
+        "days": {
+          "default": 0,
+          "title": "Days",
+          "type": "integer"
+        },
+        "months": {
+          "default": 0,
+          "title": "Months",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "op",
+        "base"
+      ],
+      "title": "DateAddNode",
+      "type": "object"
+    },
+    "DateDiffNode": {
+      "description": "Difference in days between two date expressions.",
+      "properties": {
+        "op": {
+          "const": "date_diff",
+          "enum": [
+            "date_diff"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "start": {
+          "discriminator": {
+            "mapping": {
+              "add": "#/$defs/AddNode",
+              "and": "#/$defs/AndNode",
+              "between": "#/$defs/BetweenNode",
+              "coalesce": "#/$defs/CoalesceNode",
+              "const": "#/$defs/ConstNode",
+              "date_add": "#/$defs/DateAddNode",
+              "date_diff": "#/$defs/DateDiffNode",
+              "div": "#/$defs/DivNode",
+              "eq": "#/$defs/EqNode",
+              "gt": "#/$defs/GtNode",
+              "gte": "#/$defs/GteNode",
+              "in": "#/$defs/InNode",
+              "lt": "#/$defs/LtNode",
+              "lte": "#/$defs/LteNode",
+              "max": "#/$defs/MaxNode",
+              "min": "#/$defs/MinNode",
+              "mul": "#/$defs/MulNode",
+              "ne": "#/$defs/NeNode",
+              "not": "#/$defs/NotNode",
+              "or": "#/$defs/OrNode",
+              "round": "#/$defs/RoundNode",
+              "sub": "#/$defs/SubNode",
+              "var": "#/$defs/VarNode"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AndNode"
+            },
+            {
+              "$ref": "#/$defs/OrNode"
+            },
+            {
+              "$ref": "#/$defs/NotNode"
+            },
+            {
+              "$ref": "#/$defs/EqNode"
+            },
+            {
+              "$ref": "#/$defs/NeNode"
+            },
+            {
+              "$ref": "#/$defs/LtNode"
+            },
+            {
+              "$ref": "#/$defs/LteNode"
+            },
+            {
+              "$ref": "#/$defs/GtNode"
+            },
+            {
+              "$ref": "#/$defs/GteNode"
+            },
+            {
+              "$ref": "#/$defs/InNode"
+            },
+            {
+              "$ref": "#/$defs/BetweenNode"
+            },
+            {
+              "$ref": "#/$defs/AddNode"
+            },
+            {
+              "$ref": "#/$defs/SubNode"
+            },
+            {
+              "$ref": "#/$defs/MulNode"
+            },
+            {
+              "$ref": "#/$defs/DivNode"
+            },
+            {
+              "$ref": "#/$defs/MinNode"
+            },
+            {
+              "$ref": "#/$defs/MaxNode"
+            },
+            {
+              "$ref": "#/$defs/RoundNode"
+            },
+            {
+              "$ref": "#/$defs/DateAddNode"
+            },
+            {
+              "$ref": "#/$defs/DateDiffNode"
+            },
+            {
+              "$ref": "#/$defs/CoalesceNode"
+            },
+            {
+              "$ref": "#/$defs/VarNode"
+            },
+            {
+              "$ref": "#/$defs/ConstNode"
+            }
+          ],
+          "title": "Start"
+        },
+        "end": {
+          "discriminator": {
+            "mapping": {
+              "add": "#/$defs/AddNode",
+              "and": "#/$defs/AndNode",
+              "between": "#/$defs/BetweenNode",
+              "coalesce": "#/$defs/CoalesceNode",
+              "const": "#/$defs/ConstNode",
+              "date_add": "#/$defs/DateAddNode",
+              "date_diff": "#/$defs/DateDiffNode",
+              "div": "#/$defs/DivNode",
+              "eq": "#/$defs/EqNode",
+              "gt": "#/$defs/GtNode",
+              "gte": "#/$defs/GteNode",
+              "in": "#/$defs/InNode",
+              "lt": "#/$defs/LtNode",
+              "lte": "#/$defs/LteNode",
+              "max": "#/$defs/MaxNode",
+              "min": "#/$defs/MinNode",
+              "mul": "#/$defs/MulNode",
+              "ne": "#/$defs/NeNode",
+              "not": "#/$defs/NotNode",
+              "or": "#/$defs/OrNode",
+              "round": "#/$defs/RoundNode",
+              "sub": "#/$defs/SubNode",
+              "var": "#/$defs/VarNode"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AndNode"
+            },
+            {
+              "$ref": "#/$defs/OrNode"
+            },
+            {
+              "$ref": "#/$defs/NotNode"
+            },
+            {
+              "$ref": "#/$defs/EqNode"
+            },
+            {
+              "$ref": "#/$defs/NeNode"
+            },
+            {
+              "$ref": "#/$defs/LtNode"
+            },
+            {
+              "$ref": "#/$defs/LteNode"
+            },
+            {
+              "$ref": "#/$defs/GtNode"
+            },
+            {
+              "$ref": "#/$defs/GteNode"
+            },
+            {
+              "$ref": "#/$defs/InNode"
+            },
+            {
+              "$ref": "#/$defs/BetweenNode"
+            },
+            {
+              "$ref": "#/$defs/AddNode"
+            },
+            {
+              "$ref": "#/$defs/SubNode"
+            },
+            {
+              "$ref": "#/$defs/MulNode"
+            },
+            {
+              "$ref": "#/$defs/DivNode"
+            },
+            {
+              "$ref": "#/$defs/MinNode"
+            },
+            {
+              "$ref": "#/$defs/MaxNode"
+            },
+            {
+              "$ref": "#/$defs/RoundNode"
+            },
+            {
+              "$ref": "#/$defs/DateAddNode"
+            },
+            {
+              "$ref": "#/$defs/DateDiffNode"
+            },
+            {
+              "$ref": "#/$defs/CoalesceNode"
+            },
+            {
+              "$ref": "#/$defs/VarNode"
+            },
+            {
+              "$ref": "#/$defs/ConstNode"
+            }
+          ],
+          "title": "End"
+        }
+      },
+      "required": [
+        "op",
+        "start",
+        "end"
+      ],
+      "title": "DateDiffNode",
+      "type": "object"
+    },
+    "DivNode": {
+      "properties": {
+        "op": {
+          "const": "div",
+          "enum": [
+            "div"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "dividend": {
+          "discriminator": {
+            "mapping": {
+              "add": "#/$defs/AddNode",
+              "and": "#/$defs/AndNode",
+              "between": "#/$defs/BetweenNode",
+              "coalesce": "#/$defs/CoalesceNode",
+              "const": "#/$defs/ConstNode",
+              "date_add": "#/$defs/DateAddNode",
+              "date_diff": "#/$defs/DateDiffNode",
+              "div": "#/$defs/DivNode",
+              "eq": "#/$defs/EqNode",
+              "gt": "#/$defs/GtNode",
+              "gte": "#/$defs/GteNode",
+              "in": "#/$defs/InNode",
+              "lt": "#/$defs/LtNode",
+              "lte": "#/$defs/LteNode",
+              "max": "#/$defs/MaxNode",
+              "min": "#/$defs/MinNode",
+              "mul": "#/$defs/MulNode",
+              "ne": "#/$defs/NeNode",
+              "not": "#/$defs/NotNode",
+              "or": "#/$defs/OrNode",
+              "round": "#/$defs/RoundNode",
+              "sub": "#/$defs/SubNode",
+              "var": "#/$defs/VarNode"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AndNode"
+            },
+            {
+              "$ref": "#/$defs/OrNode"
+            },
+            {
+              "$ref": "#/$defs/NotNode"
+            },
+            {
+              "$ref": "#/$defs/EqNode"
+            },
+            {
+              "$ref": "#/$defs/NeNode"
+            },
+            {
+              "$ref": "#/$defs/LtNode"
+            },
+            {
+              "$ref": "#/$defs/LteNode"
+            },
+            {
+              "$ref": "#/$defs/GtNode"
+            },
+            {
+              "$ref": "#/$defs/GteNode"
+            },
+            {
+              "$ref": "#/$defs/InNode"
+            },
+            {
+              "$ref": "#/$defs/BetweenNode"
+            },
+            {
+              "$ref": "#/$defs/AddNode"
+            },
+            {
+              "$ref": "#/$defs/SubNode"
+            },
+            {
+              "$ref": "#/$defs/MulNode"
+            },
+            {
+              "$ref": "#/$defs/DivNode"
+            },
+            {
+              "$ref": "#/$defs/MinNode"
+            },
+            {
+              "$ref": "#/$defs/MaxNode"
+            },
+            {
+              "$ref": "#/$defs/RoundNode"
+            },
+            {
+              "$ref": "#/$defs/DateAddNode"
+            },
+            {
+              "$ref": "#/$defs/DateDiffNode"
+            },
+            {
+              "$ref": "#/$defs/CoalesceNode"
+            },
+            {
+              "$ref": "#/$defs/VarNode"
+            },
+            {
+              "$ref": "#/$defs/ConstNode"
+            }
+          ],
+          "title": "Dividend"
+        },
+        "divisor": {
+          "discriminator": {
+            "mapping": {
+              "add": "#/$defs/AddNode",
+              "and": "#/$defs/AndNode",
+              "between": "#/$defs/BetweenNode",
+              "coalesce": "#/$defs/CoalesceNode",
+              "const": "#/$defs/ConstNode",
+              "date_add": "#/$defs/DateAddNode",
+              "date_diff": "#/$defs/DateDiffNode",
+              "div": "#/$defs/DivNode",
+              "eq": "#/$defs/EqNode",
+              "gt": "#/$defs/GtNode",
+              "gte": "#/$defs/GteNode",
+              "in": "#/$defs/InNode",
+              "lt": "#/$defs/LtNode",
+              "lte": "#/$defs/LteNode",
+              "max": "#/$defs/MaxNode",
+              "min": "#/$defs/MinNode",
+              "mul": "#/$defs/MulNode",
+              "ne": "#/$defs/NeNode",
+              "not": "#/$defs/NotNode",
+              "or": "#/$defs/OrNode",
+              "round": "#/$defs/RoundNode",
+              "sub": "#/$defs/SubNode",
+              "var": "#/$defs/VarNode"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AndNode"
+            },
+            {
+              "$ref": "#/$defs/OrNode"
+            },
+            {
+              "$ref": "#/$defs/NotNode"
+            },
+            {
+              "$ref": "#/$defs/EqNode"
+            },
+            {
+              "$ref": "#/$defs/NeNode"
+            },
+            {
+              "$ref": "#/$defs/LtNode"
+            },
+            {
+              "$ref": "#/$defs/LteNode"
+            },
+            {
+              "$ref": "#/$defs/GtNode"
+            },
+            {
+              "$ref": "#/$defs/GteNode"
+            },
+            {
+              "$ref": "#/$defs/InNode"
+            },
+            {
+              "$ref": "#/$defs/BetweenNode"
+            },
+            {
+              "$ref": "#/$defs/AddNode"
+            },
+            {
+              "$ref": "#/$defs/SubNode"
+            },
+            {
+              "$ref": "#/$defs/MulNode"
+            },
+            {
+              "$ref": "#/$defs/DivNode"
+            },
+            {
+              "$ref": "#/$defs/MinNode"
+            },
+            {
+              "$ref": "#/$defs/MaxNode"
+            },
+            {
+              "$ref": "#/$defs/RoundNode"
+            },
+            {
+              "$ref": "#/$defs/DateAddNode"
+            },
+            {
+              "$ref": "#/$defs/DateDiffNode"
+            },
+            {
+              "$ref": "#/$defs/CoalesceNode"
+            },
+            {
+              "$ref": "#/$defs/VarNode"
+            },
+            {
+              "$ref": "#/$defs/ConstNode"
+            }
+          ],
+          "title": "Divisor"
+        }
+      },
+      "required": [
+        "op",
+        "dividend",
+        "divisor"
+      ],
+      "title": "DivNode",
+      "type": "object"
+    },
+    "DocumentRequired": {
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "name": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Name",
+          "type": "object"
+        },
+        "format": {
+          "default": "",
+          "title": "Format",
+          "type": "string"
+        },
+        "max_size_kb": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Size Kb"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "name"
+      ],
+      "title": "DocumentRequired",
+      "type": "object"
+    },
+    "Domain": {
+      "enum": [
+        "gst",
+        "income_tax_tds",
+        "payroll_pf",
+        "payroll_esic",
+        "professional_tax",
+        "labour",
+        "other"
+      ],
+      "title": "Domain",
+      "type": "string"
+    },
+    "Ed25519Signature": {
+      "description": "Detached Ed25519 signature over the canonical JSON of the rule.",
+      "properties": {
+        "public_key_hex": {
+          "title": "Public Key Hex",
+          "type": "string"
+        },
+        "signature_hex": {
+          "title": "Signature Hex",
+          "type": "string"
+        },
+        "signed_at": {
+          "format": "date-time",
+          "title": "Signed At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "public_key_hex",
+        "signature_hex",
+        "signed_at"
+      ],
+      "title": "Ed25519Signature",
+      "type": "object"
+    },
+    "EqNode": {
+      "properties": {
+        "op": {
+          "const": "eq",
+          "enum": [
+            "eq"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "left": {
+          "discriminator": {
+            "mapping": {
+              "add": "#/$defs/AddNode",
+              "and": "#/$defs/AndNode",
+              "between": "#/$defs/BetweenNode",
+              "coalesce": "#/$defs/CoalesceNode",
+              "const": "#/$defs/ConstNode",
+              "date_add": "#/$defs/DateAddNode",
+              "date_diff": "#/$defs/DateDiffNode",
+              "div": "#/$defs/DivNode",
+              "eq": "#/$defs/EqNode",
+              "gt": "#/$defs/GtNode",
+              "gte": "#/$defs/GteNode",
+              "in": "#/$defs/InNode",
+              "lt": "#/$defs/LtNode",
+              "lte": "#/$defs/LteNode",
+              "max": "#/$defs/MaxNode",
+              "min": "#/$defs/MinNode",
+              "mul": "#/$defs/MulNode",
+              "ne": "#/$defs/NeNode",
+              "not": "#/$defs/NotNode",
+              "or": "#/$defs/OrNode",
+              "round": "#/$defs/RoundNode",
+              "sub": "#/$defs/SubNode",
+              "var": "#/$defs/VarNode"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AndNode"
+            },
+            {
+              "$ref": "#/$defs/OrNode"
+            },
+            {
+              "$ref": "#/$defs/NotNode"
+            },
+            {
+              "$ref": "#/$defs/EqNode"
+            },
+            {
+              "$ref": "#/$defs/NeNode"
+            },
+            {
+              "$ref": "#/$defs/LtNode"
+            },
+            {
+              "$ref": "#/$defs/LteNode"
+            },
+            {
+              "$ref": "#/$defs/GtNode"
+            },
+            {
+              "$ref": "#/$defs/GteNode"
+            },
+            {
+              "$ref": "#/$defs/InNode"
+            },
+            {
+              "$ref": "#/$defs/BetweenNode"
+            },
+            {
+              "$ref": "#/$defs/AddNode"
+            },
+            {
+              "$ref": "#/$defs/SubNode"
+            },
+            {
+              "$ref": "#/$defs/MulNode"
+            },
+            {
+              "$ref": "#/$defs/DivNode"
+            },
+            {
+              "$ref": "#/$defs/MinNode"
+            },
+            {
+              "$ref": "#/$defs/MaxNode"
+            },
+            {
+              "$ref": "#/$defs/RoundNode"
+            },
+            {
+              "$ref": "#/$defs/DateAddNode"
+            },
+            {
+              "$ref": "#/$defs/DateDiffNode"
+            },
+            {
+              "$ref": "#/$defs/CoalesceNode"
+            },
+            {
+              "$ref": "#/$defs/VarNode"
+            },
+            {
+              "$ref": "#/$defs/ConstNode"
+            }
+          ],
+          "title": "Left"
+        },
+        "right": {
+          "discriminator": {
+            "mapping": {
+              "add": "#/$defs/AddNode",
+              "and": "#/$defs/AndNode",
+              "between": "#/$defs/BetweenNode",
+              "coalesce": "#/$defs/CoalesceNode",
+              "const": "#/$defs/ConstNode",
+              "date_add": "#/$defs/DateAddNode",
+              "date_diff": "#/$defs/DateDiffNode",
+              "div": "#/$defs/DivNode",
+              "eq": "#/$defs/EqNode",
+              "gt": "#/$defs/GtNode",
+              "gte": "#/$defs/GteNode",
+              "in": "#/$defs/InNode",
+              "lt": "#/$defs/LtNode",
+              "lte": "#/$defs/LteNode",
+              "max": "#/$defs/MaxNode",
+              "min": "#/$defs/MinNode",
+              "mul": "#/$defs/MulNode",
+              "ne": "#/$defs/NeNode",
+              "not": "#/$defs/NotNode",
+              "or": "#/$defs/OrNode",
+              "round": "#/$defs/RoundNode",
+              "sub": "#/$defs/SubNode",
+              "var": "#/$defs/VarNode"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AndNode"
+            },
+            {
+              "$ref": "#/$defs/OrNode"
+            },
+            {
+              "$ref": "#/$defs/NotNode"
+            },
+            {
+              "$ref": "#/$defs/EqNode"
+            },
+            {
+              "$ref": "#/$defs/NeNode"
+            },
+            {
+              "$ref": "#/$defs/LtNode"
+            },
+            {
+              "$ref": "#/$defs/LteNode"
+            },
+            {
+              "$ref": "#/$defs/GtNode"
+            },
+            {
+              "$ref": "#/$defs/GteNode"
+            },
+            {
+              "$ref": "#/$defs/InNode"
+            },
+            {
+              "$ref": "#/$defs/BetweenNode"
+            },
+            {
+              "$ref": "#/$defs/AddNode"
+            },
+            {
+              "$ref": "#/$defs/SubNode"
+            },
+            {
+              "$ref": "#/$defs/MulNode"
+            },
+            {
+              "$ref": "#/$defs/DivNode"
+            },
+            {
+              "$ref": "#/$defs/MinNode"
+            },
+            {
+              "$ref": "#/$defs/MaxNode"
+            },
+            {
+              "$ref": "#/$defs/RoundNode"
+            },
+            {
+              "$ref": "#/$defs/DateAddNode"
+            },
+            {
+              "$ref": "#/$defs/DateDiffNode"
+            },
+            {
+              "$ref": "#/$defs/CoalesceNode"
+            },
+            {
+              "$ref": "#/$defs/VarNode"
+            },
+            {
+              "$ref": "#/$defs/ConstNode"
+            }
+          ],
+          "title": "Right"
+        }
+      },
+      "required": [
+        "op",
+        "left",
+        "right"
+      ],
+      "title": "EqNode",
+      "type": "object"
+    },
+    "Exception_": {
+      "description": "A known exception / exemption that overrides the main rule.",
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "condition": {
+          "discriminator": {
+            "mapping": {
+              "add": "#/$defs/AddNode",
+              "and": "#/$defs/AndNode",
+              "between": "#/$defs/BetweenNode",
+              "coalesce": "#/$defs/CoalesceNode",
+              "const": "#/$defs/ConstNode",
+              "date_add": "#/$defs/DateAddNode",
+              "date_diff": "#/$defs/DateDiffNode",
+              "div": "#/$defs/DivNode",
+              "eq": "#/$defs/EqNode",
+              "gt": "#/$defs/GtNode",
+              "gte": "#/$defs/GteNode",
+              "in": "#/$defs/InNode",
+              "lt": "#/$defs/LtNode",
+              "lte": "#/$defs/LteNode",
+              "max": "#/$defs/MaxNode",
+              "min": "#/$defs/MinNode",
+              "mul": "#/$defs/MulNode",
+              "ne": "#/$defs/NeNode",
+              "not": "#/$defs/NotNode",
+              "or": "#/$defs/OrNode",
+              "round": "#/$defs/RoundNode",
+              "sub": "#/$defs/SubNode",
+              "var": "#/$defs/VarNode"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AndNode"
+            },
+            {
+              "$ref": "#/$defs/OrNode"
+            },
+            {
+              "$ref": "#/$defs/NotNode"
+            },
+            {
+              "$ref": "#/$defs/EqNode"
+            },
+            {
+              "$ref": "#/$defs/NeNode"
+            },
+            {
+              "$ref": "#/$defs/LtNode"
+            },
+            {
+              "$ref": "#/$defs/LteNode"
+            },
+            {
+              "$ref": "#/$defs/GtNode"
+            },
+            {
+              "$ref": "#/$defs/GteNode"
+            },
+            {
+              "$ref": "#/$defs/InNode"
+            },
+            {
+              "$ref": "#/$defs/BetweenNode"
+            },
+            {
+              "$ref": "#/$defs/AddNode"
+            },
+            {
+              "$ref": "#/$defs/SubNode"
+            },
+            {
+              "$ref": "#/$defs/MulNode"
+            },
+            {
+              "$ref": "#/$defs/DivNode"
+            },
+            {
+              "$ref": "#/$defs/MinNode"
+            },
+            {
+              "$ref": "#/$defs/MaxNode"
+            },
+            {
+              "$ref": "#/$defs/RoundNode"
+            },
+            {
+              "$ref": "#/$defs/DateAddNode"
+            },
+            {
+              "$ref": "#/$defs/DateDiffNode"
+            },
+            {
+              "$ref": "#/$defs/CoalesceNode"
+            },
+            {
+              "$ref": "#/$defs/VarNode"
+            },
+            {
+              "$ref": "#/$defs/ConstNode"
+            }
+          ],
+          "title": "Condition"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "condition"
+      ],
+      "title": "Exception_",
+      "type": "object"
+    },
+    "GtNode": {
+      "properties": {
+        "op": {
+          "const": "gt",
+          "enum": [
+            "gt"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "left": {
+          "discriminator": {
+            "mapping": {
+              "add": "#/$defs/AddNode",
+              "and": "#/$defs/AndNode",
+              "between": "#/$defs/BetweenNode",
+              "coalesce": "#/$defs/CoalesceNode",
+              "const": "#/$defs/ConstNode",
+              "date_add": "#/$defs/DateAddNode",
+              "date_diff": "#/$defs/DateDiffNode",
+              "div": "#/$defs/DivNode",
+              "eq": "#/$defs/EqNode",
+              "gt": "#/$defs/GtNode",
+              "gte": "#/$defs/GteNode",
+              "in": "#/$defs/InNode",
+              "lt": "#/$defs/LtNode",
+              "lte": "#/$defs/LteNode",
+              "max": "#/$defs/MaxNode",
+              "min": "#/$defs/MinNode",
+              "mul": "#/$defs/MulNode",
+              "ne": "#/$defs/NeNode",
+              "not": "#/$defs/NotNode",
+              "or": "#/$defs/OrNode",
+              "round": "#/$defs/RoundNode",
+              "sub": "#/$defs/SubNode",
+              "var": "#/$defs/VarNode"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AndNode"
+            },
+            {
+              "$ref": "#/$defs/OrNode"
+            },
+            {
+              "$ref": "#/$defs/NotNode"
+            },
+            {
+              "$ref": "#/$defs/EqNode"
+            },
+            {
+              "$ref": "#/$defs/NeNode"
+            },
+            {
+              "$ref": "#/$defs/LtNode"
+            },
+            {
+              "$ref": "#/$defs/LteNode"
+            },
+            {
+              "$ref": "#/$defs/GtNode"
+            },
+            {
+              "$ref": "#/$defs/GteNode"
+            },
+            {
+              "$ref": "#/$defs/InNode"
+            },
+            {
+              "$ref": "#/$defs/BetweenNode"
+            },
+            {
+              "$ref": "#/$defs/AddNode"
+            },
+            {
+              "$ref": "#/$defs/SubNode"
+            },
+            {
+              "$ref": "#/$defs/MulNode"
+            },
+            {
+              "$ref": "#/$defs/DivNode"
+            },
+            {
+              "$ref": "#/$defs/MinNode"
+            },
+            {
+              "$ref": "#/$defs/MaxNode"
+            },
+            {
+              "$ref": "#/$defs/RoundNode"
+            },
+            {
+              "$ref": "#/$defs/DateAddNode"
+            },
+            {
+              "$ref": "#/$defs/DateDiffNode"
+            },
+            {
+              "$ref": "#/$defs/CoalesceNode"
+            },
+            {
+              "$ref": "#/$defs/VarNode"
+            },
+            {
+              "$ref": "#/$defs/ConstNode"
+            }
+          ],
+          "title": "Left"
+        },
+        "right": {
+          "discriminator": {
+            "mapping": {
+              "add": "#/$defs/AddNode",
+              "and": "#/$defs/AndNode",
+              "between": "#/$defs/BetweenNode",
+              "coalesce": "#/$defs/CoalesceNode",
+              "const": "#/$defs/ConstNode",
+              "date_add": "#/$defs/DateAddNode",
+              "date_diff": "#/$defs/DateDiffNode",
+              "div": "#/$defs/DivNode",
+              "eq": "#/$defs/EqNode",
+              "gt": "#/$defs/GtNode",
+              "gte": "#/$defs/GteNode",
+              "in": "#/$defs/InNode",
+              "lt": "#/$defs/LtNode",
+              "lte": "#/$defs/LteNode",
+              "max": "#/$defs/MaxNode",
+              "min": "#/$defs/MinNode",
+              "mul": "#/$defs/MulNode",
+              "ne": "#/$defs/NeNode",
+              "not": "#/$defs/NotNode",
+              "or": "#/$defs/OrNode",
+              "round": "#/$defs/RoundNode",
+              "sub": "#/$defs/SubNode",
+              "var": "#/$defs/VarNode"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AndNode"
+            },
+            {
+              "$ref": "#/$defs/OrNode"
+            },
+            {
+              "$ref": "#/$defs/NotNode"
+            },
+            {
+              "$ref": "#/$defs/EqNode"
+            },
+            {
+              "$ref": "#/$defs/NeNode"
+            },
+            {
+              "$ref": "#/$defs/LtNode"
+            },
+            {
+              "$ref": "#/$defs/LteNode"
+            },
+            {
+              "$ref": "#/$defs/GtNode"
+            },
+            {
+              "$ref": "#/$defs/GteNode"
+            },
+            {
+              "$ref": "#/$defs/InNode"
+            },
+            {
+              "$ref": "#/$defs/BetweenNode"
+            },
+            {
+              "$ref": "#/$defs/AddNode"
+            },
+            {
+              "$ref": "#/$defs/SubNode"
+            },
+            {
+              "$ref": "#/$defs/MulNode"
+            },
+            {
+              "$ref": "#/$defs/DivNode"
+            },
+            {
+              "$ref": "#/$defs/MinNode"
+            },
+            {
+              "$ref": "#/$defs/MaxNode"
+            },
+            {
+              "$ref": "#/$defs/RoundNode"
+            },
+            {
+              "$ref": "#/$defs/DateAddNode"
+            },
+            {
+              "$ref": "#/$defs/DateDiffNode"
+            },
+            {
+              "$ref": "#/$defs/CoalesceNode"
+            },
+            {
+              "$ref": "#/$defs/VarNode"
+            },
+            {
+              "$ref": "#/$defs/ConstNode"
+            }
+          ],
+          "title": "Right"
+        }
+      },
+      "required": [
+        "op",
+        "left",
+        "right"
+      ],
+      "title": "GtNode",
+      "type": "object"
+    },
+    "GteNode": {
+      "properties": {
+        "op": {
+          "const": "gte",
+          "enum": [
+            "gte"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "left": {
+          "discriminator": {
+            "mapping": {
+              "add": "#/$defs/AddNode",
+              "and": "#/$defs/AndNode",
+              "between": "#/$defs/BetweenNode",
+              "coalesce": "#/$defs/CoalesceNode",
+              "const": "#/$defs/ConstNode",
+              "date_add": "#/$defs/DateAddNode",
+              "date_diff": "#/$defs/DateDiffNode",
+              "div": "#/$defs/DivNode",
+              "eq": "#/$defs/EqNode",
+              "gt": "#/$defs/GtNode",
+              "gte": "#/$defs/GteNode",
+              "in": "#/$defs/InNode",
+              "lt": "#/$defs/LtNode",
+              "lte": "#/$defs/LteNode",
+              "max": "#/$defs/MaxNode",
+              "min": "#/$defs/MinNode",
+              "mul": "#/$defs/MulNode",
+              "ne": "#/$defs/NeNode",
+              "not": "#/$defs/NotNode",
+              "or": "#/$defs/OrNode",
+              "round": "#/$defs/RoundNode",
+              "sub": "#/$defs/SubNode",
+              "var": "#/$defs/VarNode"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AndNode"
+            },
+            {
+              "$ref": "#/$defs/OrNode"
+            },
+            {
+              "$ref": "#/$defs/NotNode"
+            },
+            {
+              "$ref": "#/$defs/EqNode"
+            },
+            {
+              "$ref": "#/$defs/NeNode"
+            },
+            {
+              "$ref": "#/$defs/LtNode"
+            },
+            {
+              "$ref": "#/$defs/LteNode"
+            },
+            {
+              "$ref": "#/$defs/GtNode"
+            },
+            {
+              "$ref": "#/$defs/GteNode"
+            },
+            {
+              "$ref": "#/$defs/InNode"
+            },
+            {
+              "$ref": "#/$defs/BetweenNode"
+            },
+            {
+              "$ref": "#/$defs/AddNode"
+            },
+            {
+              "$ref": "#/$defs/SubNode"
+            },
+            {
+              "$ref": "#/$defs/MulNode"
+            },
+            {
+              "$ref": "#/$defs/DivNode"
+            },
+            {
+              "$ref": "#/$defs/MinNode"
+            },
+            {
+              "$ref": "#/$defs/MaxNode"
+            },
+            {
+              "$ref": "#/$defs/RoundNode"
+            },
+            {
+              "$ref": "#/$defs/DateAddNode"
+            },
+            {
+              "$ref": "#/$defs/DateDiffNode"
+            },
+            {
+              "$ref": "#/$defs/CoalesceNode"
+            },
+            {
+              "$ref": "#/$defs/VarNode"
+            },
+            {
+              "$ref": "#/$defs/ConstNode"
+            }
+          ],
+          "title": "Left"
+        },
+        "right": {
+          "discriminator": {
+            "mapping": {
+              "add": "#/$defs/AddNode",
+              "and": "#/$defs/AndNode",
+              "between": "#/$defs/BetweenNode",
+              "coalesce": "#/$defs/CoalesceNode",
+              "const": "#/$defs/ConstNode",
+              "date_add": "#/$defs/DateAddNode",
+              "date_diff": "#/$defs/DateDiffNode",
+              "div": "#/$defs/DivNode",
+              "eq": "#/$defs/EqNode",
+              "gt": "#/$defs/GtNode",
+              "gte": "#/$defs/GteNode",
+              "in": "#/$defs/InNode",
+              "lt": "#/$defs/LtNode",
+              "lte": "#/$defs/LteNode",
+              "max": "#/$defs/MaxNode",
+              "min": "#/$defs/MinNode",
+              "mul": "#/$defs/MulNode",
+              "ne": "#/$defs/NeNode",
+              "not": "#/$defs/NotNode",
+              "or": "#/$defs/OrNode",
+              "round": "#/$defs/RoundNode",
+              "sub": "#/$defs/SubNode",
+              "var": "#/$defs/VarNode"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AndNode"
+            },
+            {
+              "$ref": "#/$defs/OrNode"
+            },
+            {
+              "$ref": "#/$defs/NotNode"
+            },
+            {
+              "$ref": "#/$defs/EqNode"
+            },
+            {
+              "$ref": "#/$defs/NeNode"
+            },
+            {
+              "$ref": "#/$defs/LtNode"
+            },
+            {
+              "$ref": "#/$defs/LteNode"
+            },
+            {
+              "$ref": "#/$defs/GtNode"
+            },
+            {
+              "$ref": "#/$defs/GteNode"
+            },
+            {
+              "$ref": "#/$defs/InNode"
+            },
+            {
+              "$ref": "#/$defs/BetweenNode"
+            },
+            {
+              "$ref": "#/$defs/AddNode"
+            },
+            {
+              "$ref": "#/$defs/SubNode"
+            },
+            {
+              "$ref": "#/$defs/MulNode"
+            },
+            {
+              "$ref": "#/$defs/DivNode"
+            },
+            {
+              "$ref": "#/$defs/MinNode"
+            },
+            {
+              "$ref": "#/$defs/MaxNode"
+            },
+            {
+              "$ref": "#/$defs/RoundNode"
+            },
+            {
+              "$ref": "#/$defs/DateAddNode"
+            },
+            {
+              "$ref": "#/$defs/DateDiffNode"
+            },
+            {
+              "$ref": "#/$defs/CoalesceNode"
+            },
+            {
+              "$ref": "#/$defs/VarNode"
+            },
+            {
+              "$ref": "#/$defs/ConstNode"
+            }
+          ],
+          "title": "Right"
+        }
+      },
+      "required": [
+        "op",
+        "left",
+        "right"
+      ],
+      "title": "GteNode",
+      "type": "object"
+    },
+    "InNode": {
+      "properties": {
+        "op": {
+          "const": "in",
+          "enum": [
+            "in"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "value": {
+          "discriminator": {
+            "mapping": {
+              "add": "#/$defs/AddNode",
+              "and": "#/$defs/AndNode",
+              "between": "#/$defs/BetweenNode",
+              "coalesce": "#/$defs/CoalesceNode",
+              "const": "#/$defs/ConstNode",
+              "date_add": "#/$defs/DateAddNode",
+              "date_diff": "#/$defs/DateDiffNode",
+              "div": "#/$defs/DivNode",
+              "eq": "#/$defs/EqNode",
+              "gt": "#/$defs/GtNode",
+              "gte": "#/$defs/GteNode",
+              "in": "#/$defs/InNode",
+              "lt": "#/$defs/LtNode",
+              "lte": "#/$defs/LteNode",
+              "max": "#/$defs/MaxNode",
+              "min": "#/$defs/MinNode",
+              "mul": "#/$defs/MulNode",
+              "ne": "#/$defs/NeNode",
+              "not": "#/$defs/NotNode",
+              "or": "#/$defs/OrNode",
+              "round": "#/$defs/RoundNode",
+              "sub": "#/$defs/SubNode",
+              "var": "#/$defs/VarNode"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AndNode"
+            },
+            {
+              "$ref": "#/$defs/OrNode"
+            },
+            {
+              "$ref": "#/$defs/NotNode"
+            },
+            {
+              "$ref": "#/$defs/EqNode"
+            },
+            {
+              "$ref": "#/$defs/NeNode"
+            },
+            {
+              "$ref": "#/$defs/LtNode"
+            },
+            {
+              "$ref": "#/$defs/LteNode"
+            },
+            {
+              "$ref": "#/$defs/GtNode"
+            },
+            {
+              "$ref": "#/$defs/GteNode"
+            },
+            {
+              "$ref": "#/$defs/InNode"
+            },
+            {
+              "$ref": "#/$defs/BetweenNode"
+            },
+            {
+              "$ref": "#/$defs/AddNode"
+            },
+            {
+              "$ref": "#/$defs/SubNode"
+            },
+            {
+              "$ref": "#/$defs/MulNode"
+            },
+            {
+              "$ref": "#/$defs/DivNode"
+            },
+            {
+              "$ref": "#/$defs/MinNode"
+            },
+            {
+              "$ref": "#/$defs/MaxNode"
+            },
+            {
+              "$ref": "#/$defs/RoundNode"
+            },
+            {
+              "$ref": "#/$defs/DateAddNode"
+            },
+            {
+              "$ref": "#/$defs/DateDiffNode"
+            },
+            {
+              "$ref": "#/$defs/CoalesceNode"
+            },
+            {
+              "$ref": "#/$defs/VarNode"
+            },
+            {
+              "$ref": "#/$defs/ConstNode"
+            }
+          ],
+          "title": "Value"
+        },
+        "collection": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "add": "#/$defs/AddNode",
+                "and": "#/$defs/AndNode",
+                "between": "#/$defs/BetweenNode",
+                "coalesce": "#/$defs/CoalesceNode",
+                "const": "#/$defs/ConstNode",
+                "date_add": "#/$defs/DateAddNode",
+                "date_diff": "#/$defs/DateDiffNode",
+                "div": "#/$defs/DivNode",
+                "eq": "#/$defs/EqNode",
+                "gt": "#/$defs/GtNode",
+                "gte": "#/$defs/GteNode",
+                "in": "#/$defs/InNode",
+                "lt": "#/$defs/LtNode",
+                "lte": "#/$defs/LteNode",
+                "max": "#/$defs/MaxNode",
+                "min": "#/$defs/MinNode",
+                "mul": "#/$defs/MulNode",
+                "ne": "#/$defs/NeNode",
+                "not": "#/$defs/NotNode",
+                "or": "#/$defs/OrNode",
+                "round": "#/$defs/RoundNode",
+                "sub": "#/$defs/SubNode",
+                "var": "#/$defs/VarNode"
+              },
+              "propertyName": "op"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/AndNode"
+              },
+              {
+                "$ref": "#/$defs/OrNode"
+              },
+              {
+                "$ref": "#/$defs/NotNode"
+              },
+              {
+                "$ref": "#/$defs/EqNode"
+              },
+              {
+                "$ref": "#/$defs/NeNode"
+              },
+              {
+                "$ref": "#/$defs/LtNode"
+              },
+              {
+                "$ref": "#/$defs/LteNode"
+              },
+              {
+                "$ref": "#/$defs/GtNode"
+              },
+              {
+                "$ref": "#/$defs/GteNode"
+              },
+              {
+                "$ref": "#/$defs/InNode"
+              },
+              {
+                "$ref": "#/$defs/BetweenNode"
+              },
+              {
+                "$ref": "#/$defs/AddNode"
+              },
+              {
+                "$ref": "#/$defs/SubNode"
+              },
+              {
+                "$ref": "#/$defs/MulNode"
+              },
+              {
+                "$ref": "#/$defs/DivNode"
+              },
+              {
+                "$ref": "#/$defs/MinNode"
+              },
+              {
+                "$ref": "#/$defs/MaxNode"
+              },
+              {
+                "$ref": "#/$defs/RoundNode"
+              },
+              {
+                "$ref": "#/$defs/DateAddNode"
+              },
+              {
+                "$ref": "#/$defs/DateDiffNode"
+              },
+              {
+                "$ref": "#/$defs/CoalesceNode"
+              },
+              {
+                "$ref": "#/$defs/VarNode"
+              },
+              {
+                "$ref": "#/$defs/ConstNode"
+              }
+            ]
+          },
+          "title": "Collection",
+          "type": "array"
+        }
+      },
+      "required": [
+        "op",
+        "value",
+        "collection"
+      ],
+      "title": "InNode",
+      "type": "object"
+    },
+    "InputType": {
+      "enum": [
+        "integer",
+        "number",
+        "string",
+        "boolean",
+        "date",
+        "decimal"
+      ],
+      "title": "InputType",
+      "type": "string"
+    },
+    "InputVariable": {
+      "description": "Typed declaration of a variable used in rule logic.",
+      "properties": {
+        "name": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/InputType"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "enum": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Enum"
+        },
+        "required": {
+          "default": true,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "type"
+      ],
+      "title": "InputVariable",
+      "type": "object"
+    },
+    "Jurisdiction": {
+      "enum": [
+        "IN",
+        "IN-AN",
+        "IN-AP",
+        "IN-AR",
+        "IN-AS",
+        "IN-BR",
+        "IN-CH",
+        "IN-CT",
+        "IN-DL",
+        "IN-DN",
+        "IN-GA",
+        "IN-GJ",
+        "IN-HP",
+        "IN-HR",
+        "IN-JH",
+        "IN-JK",
+        "IN-KA",
+        "IN-KL",
+        "IN-LA",
+        "IN-LD",
+        "IN-MH",
+        "IN-ML",
+        "IN-MN",
+        "IN-MP",
+        "IN-MZ",
+        "IN-NL",
+        "IN-OR",
+        "IN-PB",
+        "IN-PY",
+        "IN-RJ",
+        "IN-SK",
+        "IN-TG",
+        "IN-TN",
+        "IN-TR",
+        "IN-UP",
+        "IN-UT",
+        "IN-WB"
+      ],
+      "title": "Jurisdiction",
+      "type": "string"
+    },
+    "LegalReference": {
+      "properties": {
+        "act": {
+          "title": "Act",
+          "type": "string"
+        },
+        "section": {
+          "default": "",
+          "title": "Section",
+          "type": "string"
+        },
+        "rule": {
+          "default": "",
+          "title": "Rule",
+          "type": "string"
+        },
+        "notification_number": {
+          "default": "",
+          "title": "Notification Number",
+          "type": "string"
+        },
+        "aliases": {
+          "items": {
+            "$ref": "#/$defs/SectionAlias"
+          },
+          "title": "Aliases",
+          "type": "array"
+        }
+      },
+      "required": [
+        "act"
+      ],
+      "title": "LegalReference",
+      "type": "object"
+    },
+    "LtNode": {
+      "properties": {
+        "op": {
+          "const": "lt",
+          "enum": [
+            "lt"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "left": {
+          "discriminator": {
+            "mapping": {
+              "add": "#/$defs/AddNode",
+              "and": "#/$defs/AndNode",
+              "between": "#/$defs/BetweenNode",
+              "coalesce": "#/$defs/CoalesceNode",
+              "const": "#/$defs/ConstNode",
+              "date_add": "#/$defs/DateAddNode",
+              "date_diff": "#/$defs/DateDiffNode",
+              "div": "#/$defs/DivNode",
+              "eq": "#/$defs/EqNode",
+              "gt": "#/$defs/GtNode",
+              "gte": "#/$defs/GteNode",
+              "in": "#/$defs/InNode",
+              "lt": "#/$defs/LtNode",
+              "lte": "#/$defs/LteNode",
+              "max": "#/$defs/MaxNode",
+              "min": "#/$defs/MinNode",
+              "mul": "#/$defs/MulNode",
+              "ne": "#/$defs/NeNode",
+              "not": "#/$defs/NotNode",
+              "or": "#/$defs/OrNode",
+              "round": "#/$defs/RoundNode",
+              "sub": "#/$defs/SubNode",
+              "var": "#/$defs/VarNode"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AndNode"
+            },
+            {
+              "$ref": "#/$defs/OrNode"
+            },
+            {
+              "$ref": "#/$defs/NotNode"
+            },
+            {
+              "$ref": "#/$defs/EqNode"
+            },
+            {
+              "$ref": "#/$defs/NeNode"
+            },
+            {
+              "$ref": "#/$defs/LtNode"
+            },
+            {
+              "$ref": "#/$defs/LteNode"
+            },
+            {
+              "$ref": "#/$defs/GtNode"
+            },
+            {
+              "$ref": "#/$defs/GteNode"
+            },
+            {
+              "$ref": "#/$defs/InNode"
+            },
+            {
+              "$ref": "#/$defs/BetweenNode"
+            },
+            {
+              "$ref": "#/$defs/AddNode"
+            },
+            {
+              "$ref": "#/$defs/SubNode"
+            },
+            {
+              "$ref": "#/$defs/MulNode"
+            },
+            {
+              "$ref": "#/$defs/DivNode"
+            },
+            {
+              "$ref": "#/$defs/MinNode"
+            },
+            {
+              "$ref": "#/$defs/MaxNode"
+            },
+            {
+              "$ref": "#/$defs/RoundNode"
+            },
+            {
+              "$ref": "#/$defs/DateAddNode"
+            },
+            {
+              "$ref": "#/$defs/DateDiffNode"
+            },
+            {
+              "$ref": "#/$defs/CoalesceNode"
+            },
+            {
+              "$ref": "#/$defs/VarNode"
+            },
+            {
+              "$ref": "#/$defs/ConstNode"
+            }
+          ],
+          "title": "Left"
+        },
+        "right": {
+          "discriminator": {
+            "mapping": {
+              "add": "#/$defs/AddNode",
+              "and": "#/$defs/AndNode",
+              "between": "#/$defs/BetweenNode",
+              "coalesce": "#/$defs/CoalesceNode",
+              "const": "#/$defs/ConstNode",
+              "date_add": "#/$defs/DateAddNode",
+              "date_diff": "#/$defs/DateDiffNode",
+              "div": "#/$defs/DivNode",
+              "eq": "#/$defs/EqNode",
+              "gt": "#/$defs/GtNode",
+              "gte": "#/$defs/GteNode",
+              "in": "#/$defs/InNode",
+              "lt": "#/$defs/LtNode",
+              "lte": "#/$defs/LteNode",
+              "max": "#/$defs/MaxNode",
+              "min": "#/$defs/MinNode",
+              "mul": "#/$defs/MulNode",
+              "ne": "#/$defs/NeNode",
+              "not": "#/$defs/NotNode",
+              "or": "#/$defs/OrNode",
+              "round": "#/$defs/RoundNode",
+              "sub": "#/$defs/SubNode",
+              "var": "#/$defs/VarNode"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AndNode"
+            },
+            {
+              "$ref": "#/$defs/OrNode"
+            },
+            {
+              "$ref": "#/$defs/NotNode"
+            },
+            {
+              "$ref": "#/$defs/EqNode"
+            },
+            {
+              "$ref": "#/$defs/NeNode"
+            },
+            {
+              "$ref": "#/$defs/LtNode"
+            },
+            {
+              "$ref": "#/$defs/LteNode"
+            },
+            {
+              "$ref": "#/$defs/GtNode"
+            },
+            {
+              "$ref": "#/$defs/GteNode"
+            },
+            {
+              "$ref": "#/$defs/InNode"
+            },
+            {
+              "$ref": "#/$defs/BetweenNode"
+            },
+            {
+              "$ref": "#/$defs/AddNode"
+            },
+            {
+              "$ref": "#/$defs/SubNode"
+            },
+            {
+              "$ref": "#/$defs/MulNode"
+            },
+            {
+              "$ref": "#/$defs/DivNode"
+            },
+            {
+              "$ref": "#/$defs/MinNode"
+            },
+            {
+              "$ref": "#/$defs/MaxNode"
+            },
+            {
+              "$ref": "#/$defs/RoundNode"
+            },
+            {
+              "$ref": "#/$defs/DateAddNode"
+            },
+            {
+              "$ref": "#/$defs/DateDiffNode"
+            },
+            {
+              "$ref": "#/$defs/CoalesceNode"
+            },
+            {
+              "$ref": "#/$defs/VarNode"
+            },
+            {
+              "$ref": "#/$defs/ConstNode"
+            }
+          ],
+          "title": "Right"
+        }
+      },
+      "required": [
+        "op",
+        "left",
+        "right"
+      ],
+      "title": "LtNode",
+      "type": "object"
+    },
+    "LteNode": {
+      "properties": {
+        "op": {
+          "const": "lte",
+          "enum": [
+            "lte"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "left": {
+          "discriminator": {
+            "mapping": {
+              "add": "#/$defs/AddNode",
+              "and": "#/$defs/AndNode",
+              "between": "#/$defs/BetweenNode",
+              "coalesce": "#/$defs/CoalesceNode",
+              "const": "#/$defs/ConstNode",
+              "date_add": "#/$defs/DateAddNode",
+              "date_diff": "#/$defs/DateDiffNode",
+              "div": "#/$defs/DivNode",
+              "eq": "#/$defs/EqNode",
+              "gt": "#/$defs/GtNode",
+              "gte": "#/$defs/GteNode",
+              "in": "#/$defs/InNode",
+              "lt": "#/$defs/LtNode",
+              "lte": "#/$defs/LteNode",
+              "max": "#/$defs/MaxNode",
+              "min": "#/$defs/MinNode",
+              "mul": "#/$defs/MulNode",
+              "ne": "#/$defs/NeNode",
+              "not": "#/$defs/NotNode",
+              "or": "#/$defs/OrNode",
+              "round": "#/$defs/RoundNode",
+              "sub": "#/$defs/SubNode",
+              "var": "#/$defs/VarNode"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AndNode"
+            },
+            {
+              "$ref": "#/$defs/OrNode"
+            },
+            {
+              "$ref": "#/$defs/NotNode"
+            },
+            {
+              "$ref": "#/$defs/EqNode"
+            },
+            {
+              "$ref": "#/$defs/NeNode"
+            },
+            {
+              "$ref": "#/$defs/LtNode"
+            },
+            {
+              "$ref": "#/$defs/LteNode"
+            },
+            {
+              "$ref": "#/$defs/GtNode"
+            },
+            {
+              "$ref": "#/$defs/GteNode"
+            },
+            {
+              "$ref": "#/$defs/InNode"
+            },
+            {
+              "$ref": "#/$defs/BetweenNode"
+            },
+            {
+              "$ref": "#/$defs/AddNode"
+            },
+            {
+              "$ref": "#/$defs/SubNode"
+            },
+            {
+              "$ref": "#/$defs/MulNode"
+            },
+            {
+              "$ref": "#/$defs/DivNode"
+            },
+            {
+              "$ref": "#/$defs/MinNode"
+            },
+            {
+              "$ref": "#/$defs/MaxNode"
+            },
+            {
+              "$ref": "#/$defs/RoundNode"
+            },
+            {
+              "$ref": "#/$defs/DateAddNode"
+            },
+            {
+              "$ref": "#/$defs/DateDiffNode"
+            },
+            {
+              "$ref": "#/$defs/CoalesceNode"
+            },
+            {
+              "$ref": "#/$defs/VarNode"
+            },
+            {
+              "$ref": "#/$defs/ConstNode"
+            }
+          ],
+          "title": "Left"
+        },
+        "right": {
+          "discriminator": {
+            "mapping": {
+              "add": "#/$defs/AddNode",
+              "and": "#/$defs/AndNode",
+              "between": "#/$defs/BetweenNode",
+              "coalesce": "#/$defs/CoalesceNode",
+              "const": "#/$defs/ConstNode",
+              "date_add": "#/$defs/DateAddNode",
+              "date_diff": "#/$defs/DateDiffNode",
+              "div": "#/$defs/DivNode",
+              "eq": "#/$defs/EqNode",
+              "gt": "#/$defs/GtNode",
+              "gte": "#/$defs/GteNode",
+              "in": "#/$defs/InNode",
+              "lt": "#/$defs/LtNode",
+              "lte": "#/$defs/LteNode",
+              "max": "#/$defs/MaxNode",
+              "min": "#/$defs/MinNode",
+              "mul": "#/$defs/MulNode",
+              "ne": "#/$defs/NeNode",
+              "not": "#/$defs/NotNode",
+              "or": "#/$defs/OrNode",
+              "round": "#/$defs/RoundNode",
+              "sub": "#/$defs/SubNode",
+              "var": "#/$defs/VarNode"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AndNode"
+            },
+            {
+              "$ref": "#/$defs/OrNode"
+            },
+            {
+              "$ref": "#/$defs/NotNode"
+            },
+            {
+              "$ref": "#/$defs/EqNode"
+            },
+            {
+              "$ref": "#/$defs/NeNode"
+            },
+            {
+              "$ref": "#/$defs/LtNode"
+            },
+            {
+              "$ref": "#/$defs/LteNode"
+            },
+            {
+              "$ref": "#/$defs/GtNode"
+            },
+            {
+              "$ref": "#/$defs/GteNode"
+            },
+            {
+              "$ref": "#/$defs/InNode"
+            },
+            {
+              "$ref": "#/$defs/BetweenNode"
+            },
+            {
+              "$ref": "#/$defs/AddNode"
+            },
+            {
+              "$ref": "#/$defs/SubNode"
+            },
+            {
+              "$ref": "#/$defs/MulNode"
+            },
+            {
+              "$ref": "#/$defs/DivNode"
+            },
+            {
+              "$ref": "#/$defs/MinNode"
+            },
+            {
+              "$ref": "#/$defs/MaxNode"
+            },
+            {
+              "$ref": "#/$defs/RoundNode"
+            },
+            {
+              "$ref": "#/$defs/DateAddNode"
+            },
+            {
+              "$ref": "#/$defs/DateDiffNode"
+            },
+            {
+              "$ref": "#/$defs/CoalesceNode"
+            },
+            {
+              "$ref": "#/$defs/VarNode"
+            },
+            {
+              "$ref": "#/$defs/ConstNode"
+            }
+          ],
+          "title": "Right"
+        }
+      },
+      "required": [
+        "op",
+        "left",
+        "right"
+      ],
+      "title": "LteNode",
+      "type": "object"
+    },
+    "MaxNode": {
+      "properties": {
+        "op": {
+          "const": "max",
+          "enum": [
+            "max"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "args": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "add": "#/$defs/AddNode",
+                "and": "#/$defs/AndNode",
+                "between": "#/$defs/BetweenNode",
+                "coalesce": "#/$defs/CoalesceNode",
+                "const": "#/$defs/ConstNode",
+                "date_add": "#/$defs/DateAddNode",
+                "date_diff": "#/$defs/DateDiffNode",
+                "div": "#/$defs/DivNode",
+                "eq": "#/$defs/EqNode",
+                "gt": "#/$defs/GtNode",
+                "gte": "#/$defs/GteNode",
+                "in": "#/$defs/InNode",
+                "lt": "#/$defs/LtNode",
+                "lte": "#/$defs/LteNode",
+                "max": "#/$defs/MaxNode",
+                "min": "#/$defs/MinNode",
+                "mul": "#/$defs/MulNode",
+                "ne": "#/$defs/NeNode",
+                "not": "#/$defs/NotNode",
+                "or": "#/$defs/OrNode",
+                "round": "#/$defs/RoundNode",
+                "sub": "#/$defs/SubNode",
+                "var": "#/$defs/VarNode"
+              },
+              "propertyName": "op"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/AndNode"
+              },
+              {
+                "$ref": "#/$defs/OrNode"
+              },
+              {
+                "$ref": "#/$defs/NotNode"
+              },
+              {
+                "$ref": "#/$defs/EqNode"
+              },
+              {
+                "$ref": "#/$defs/NeNode"
+              },
+              {
+                "$ref": "#/$defs/LtNode"
+              },
+              {
+                "$ref": "#/$defs/LteNode"
+              },
+              {
+                "$ref": "#/$defs/GtNode"
+              },
+              {
+                "$ref": "#/$defs/GteNode"
+              },
+              {
+                "$ref": "#/$defs/InNode"
+              },
+              {
+                "$ref": "#/$defs/BetweenNode"
+              },
+              {
+                "$ref": "#/$defs/AddNode"
+              },
+              {
+                "$ref": "#/$defs/SubNode"
+              },
+              {
+                "$ref": "#/$defs/MulNode"
+              },
+              {
+                "$ref": "#/$defs/DivNode"
+              },
+              {
+                "$ref": "#/$defs/MinNode"
+              },
+              {
+                "$ref": "#/$defs/MaxNode"
+              },
+              {
+                "$ref": "#/$defs/RoundNode"
+              },
+              {
+                "$ref": "#/$defs/DateAddNode"
+              },
+              {
+                "$ref": "#/$defs/DateDiffNode"
+              },
+              {
+                "$ref": "#/$defs/CoalesceNode"
+              },
+              {
+                "$ref": "#/$defs/VarNode"
+              },
+              {
+                "$ref": "#/$defs/ConstNode"
+              }
+            ]
+          },
+          "minItems": 2,
+          "title": "Args",
+          "type": "array"
+        }
+      },
+      "required": [
+        "op",
+        "args"
+      ],
+      "title": "MaxNode",
+      "type": "object"
+    },
+    "MinNode": {
+      "properties": {
+        "op": {
+          "const": "min",
+          "enum": [
+            "min"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "args": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "add": "#/$defs/AddNode",
+                "and": "#/$defs/AndNode",
+                "between": "#/$defs/BetweenNode",
+                "coalesce": "#/$defs/CoalesceNode",
+                "const": "#/$defs/ConstNode",
+                "date_add": "#/$defs/DateAddNode",
+                "date_diff": "#/$defs/DateDiffNode",
+                "div": "#/$defs/DivNode",
+                "eq": "#/$defs/EqNode",
+                "gt": "#/$defs/GtNode",
+                "gte": "#/$defs/GteNode",
+                "in": "#/$defs/InNode",
+                "lt": "#/$defs/LtNode",
+                "lte": "#/$defs/LteNode",
+                "max": "#/$defs/MaxNode",
+                "min": "#/$defs/MinNode",
+                "mul": "#/$defs/MulNode",
+                "ne": "#/$defs/NeNode",
+                "not": "#/$defs/NotNode",
+                "or": "#/$defs/OrNode",
+                "round": "#/$defs/RoundNode",
+                "sub": "#/$defs/SubNode",
+                "var": "#/$defs/VarNode"
+              },
+              "propertyName": "op"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/AndNode"
+              },
+              {
+                "$ref": "#/$defs/OrNode"
+              },
+              {
+                "$ref": "#/$defs/NotNode"
+              },
+              {
+                "$ref": "#/$defs/EqNode"
+              },
+              {
+                "$ref": "#/$defs/NeNode"
+              },
+              {
+                "$ref": "#/$defs/LtNode"
+              },
+              {
+                "$ref": "#/$defs/LteNode"
+              },
+              {
+                "$ref": "#/$defs/GtNode"
+              },
+              {
+                "$ref": "#/$defs/GteNode"
+              },
+              {
+                "$ref": "#/$defs/InNode"
+              },
+              {
+                "$ref": "#/$defs/BetweenNode"
+              },
+              {
+                "$ref": "#/$defs/AddNode"
+              },
+              {
+                "$ref": "#/$defs/SubNode"
+              },
+              {
+                "$ref": "#/$defs/MulNode"
+              },
+              {
+                "$ref": "#/$defs/DivNode"
+              },
+              {
+                "$ref": "#/$defs/MinNode"
+              },
+              {
+                "$ref": "#/$defs/MaxNode"
+              },
+              {
+                "$ref": "#/$defs/RoundNode"
+              },
+              {
+                "$ref": "#/$defs/DateAddNode"
+              },
+              {
+                "$ref": "#/$defs/DateDiffNode"
+              },
+              {
+                "$ref": "#/$defs/CoalesceNode"
+              },
+              {
+                "$ref": "#/$defs/VarNode"
+              },
+              {
+                "$ref": "#/$defs/ConstNode"
+              }
+            ]
+          },
+          "minItems": 2,
+          "title": "Args",
+          "type": "array"
+        }
+      },
+      "required": [
+        "op",
+        "args"
+      ],
+      "title": "MinNode",
+      "type": "object"
+    },
+    "MulNode": {
+      "properties": {
+        "op": {
+          "const": "mul",
+          "enum": [
+            "mul"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "args": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "add": "#/$defs/AddNode",
+                "and": "#/$defs/AndNode",
+                "between": "#/$defs/BetweenNode",
+                "coalesce": "#/$defs/CoalesceNode",
+                "const": "#/$defs/ConstNode",
+                "date_add": "#/$defs/DateAddNode",
+                "date_diff": "#/$defs/DateDiffNode",
+                "div": "#/$defs/DivNode",
+                "eq": "#/$defs/EqNode",
+                "gt": "#/$defs/GtNode",
+                "gte": "#/$defs/GteNode",
+                "in": "#/$defs/InNode",
+                "lt": "#/$defs/LtNode",
+                "lte": "#/$defs/LteNode",
+                "max": "#/$defs/MaxNode",
+                "min": "#/$defs/MinNode",
+                "mul": "#/$defs/MulNode",
+                "ne": "#/$defs/NeNode",
+                "not": "#/$defs/NotNode",
+                "or": "#/$defs/OrNode",
+                "round": "#/$defs/RoundNode",
+                "sub": "#/$defs/SubNode",
+                "var": "#/$defs/VarNode"
+              },
+              "propertyName": "op"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/AndNode"
+              },
+              {
+                "$ref": "#/$defs/OrNode"
+              },
+              {
+                "$ref": "#/$defs/NotNode"
+              },
+              {
+                "$ref": "#/$defs/EqNode"
+              },
+              {
+                "$ref": "#/$defs/NeNode"
+              },
+              {
+                "$ref": "#/$defs/LtNode"
+              },
+              {
+                "$ref": "#/$defs/LteNode"
+              },
+              {
+                "$ref": "#/$defs/GtNode"
+              },
+              {
+                "$ref": "#/$defs/GteNode"
+              },
+              {
+                "$ref": "#/$defs/InNode"
+              },
+              {
+                "$ref": "#/$defs/BetweenNode"
+              },
+              {
+                "$ref": "#/$defs/AddNode"
+              },
+              {
+                "$ref": "#/$defs/SubNode"
+              },
+              {
+                "$ref": "#/$defs/MulNode"
+              },
+              {
+                "$ref": "#/$defs/DivNode"
+              },
+              {
+                "$ref": "#/$defs/MinNode"
+              },
+              {
+                "$ref": "#/$defs/MaxNode"
+              },
+              {
+                "$ref": "#/$defs/RoundNode"
+              },
+              {
+                "$ref": "#/$defs/DateAddNode"
+              },
+              {
+                "$ref": "#/$defs/DateDiffNode"
+              },
+              {
+                "$ref": "#/$defs/CoalesceNode"
+              },
+              {
+                "$ref": "#/$defs/VarNode"
+              },
+              {
+                "$ref": "#/$defs/ConstNode"
+              }
+            ]
+          },
+          "minItems": 2,
+          "title": "Args",
+          "type": "array"
+        }
+      },
+      "required": [
+        "op",
+        "args"
+      ],
+      "title": "MulNode",
+      "type": "object"
+    },
+    "NeNode": {
+      "properties": {
+        "op": {
+          "const": "ne",
+          "enum": [
+            "ne"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "left": {
+          "discriminator": {
+            "mapping": {
+              "add": "#/$defs/AddNode",
+              "and": "#/$defs/AndNode",
+              "between": "#/$defs/BetweenNode",
+              "coalesce": "#/$defs/CoalesceNode",
+              "const": "#/$defs/ConstNode",
+              "date_add": "#/$defs/DateAddNode",
+              "date_diff": "#/$defs/DateDiffNode",
+              "div": "#/$defs/DivNode",
+              "eq": "#/$defs/EqNode",
+              "gt": "#/$defs/GtNode",
+              "gte": "#/$defs/GteNode",
+              "in": "#/$defs/InNode",
+              "lt": "#/$defs/LtNode",
+              "lte": "#/$defs/LteNode",
+              "max": "#/$defs/MaxNode",
+              "min": "#/$defs/MinNode",
+              "mul": "#/$defs/MulNode",
+              "ne": "#/$defs/NeNode",
+              "not": "#/$defs/NotNode",
+              "or": "#/$defs/OrNode",
+              "round": "#/$defs/RoundNode",
+              "sub": "#/$defs/SubNode",
+              "var": "#/$defs/VarNode"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AndNode"
+            },
+            {
+              "$ref": "#/$defs/OrNode"
+            },
+            {
+              "$ref": "#/$defs/NotNode"
+            },
+            {
+              "$ref": "#/$defs/EqNode"
+            },
+            {
+              "$ref": "#/$defs/NeNode"
+            },
+            {
+              "$ref": "#/$defs/LtNode"
+            },
+            {
+              "$ref": "#/$defs/LteNode"
+            },
+            {
+              "$ref": "#/$defs/GtNode"
+            },
+            {
+              "$ref": "#/$defs/GteNode"
+            },
+            {
+              "$ref": "#/$defs/InNode"
+            },
+            {
+              "$ref": "#/$defs/BetweenNode"
+            },
+            {
+              "$ref": "#/$defs/AddNode"
+            },
+            {
+              "$ref": "#/$defs/SubNode"
+            },
+            {
+              "$ref": "#/$defs/MulNode"
+            },
+            {
+              "$ref": "#/$defs/DivNode"
+            },
+            {
+              "$ref": "#/$defs/MinNode"
+            },
+            {
+              "$ref": "#/$defs/MaxNode"
+            },
+            {
+              "$ref": "#/$defs/RoundNode"
+            },
+            {
+              "$ref": "#/$defs/DateAddNode"
+            },
+            {
+              "$ref": "#/$defs/DateDiffNode"
+            },
+            {
+              "$ref": "#/$defs/CoalesceNode"
+            },
+            {
+              "$ref": "#/$defs/VarNode"
+            },
+            {
+              "$ref": "#/$defs/ConstNode"
+            }
+          ],
+          "title": "Left"
+        },
+        "right": {
+          "discriminator": {
+            "mapping": {
+              "add": "#/$defs/AddNode",
+              "and": "#/$defs/AndNode",
+              "between": "#/$defs/BetweenNode",
+              "coalesce": "#/$defs/CoalesceNode",
+              "const": "#/$defs/ConstNode",
+              "date_add": "#/$defs/DateAddNode",
+              "date_diff": "#/$defs/DateDiffNode",
+              "div": "#/$defs/DivNode",
+              "eq": "#/$defs/EqNode",
+              "gt": "#/$defs/GtNode",
+              "gte": "#/$defs/GteNode",
+              "in": "#/$defs/InNode",
+              "lt": "#/$defs/LtNode",
+              "lte": "#/$defs/LteNode",
+              "max": "#/$defs/MaxNode",
+              "min": "#/$defs/MinNode",
+              "mul": "#/$defs/MulNode",
+              "ne": "#/$defs/NeNode",
+              "not": "#/$defs/NotNode",
+              "or": "#/$defs/OrNode",
+              "round": "#/$defs/RoundNode",
+              "sub": "#/$defs/SubNode",
+              "var": "#/$defs/VarNode"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AndNode"
+            },
+            {
+              "$ref": "#/$defs/OrNode"
+            },
+            {
+              "$ref": "#/$defs/NotNode"
+            },
+            {
+              "$ref": "#/$defs/EqNode"
+            },
+            {
+              "$ref": "#/$defs/NeNode"
+            },
+            {
+              "$ref": "#/$defs/LtNode"
+            },
+            {
+              "$ref": "#/$defs/LteNode"
+            },
+            {
+              "$ref": "#/$defs/GtNode"
+            },
+            {
+              "$ref": "#/$defs/GteNode"
+            },
+            {
+              "$ref": "#/$defs/InNode"
+            },
+            {
+              "$ref": "#/$defs/BetweenNode"
+            },
+            {
+              "$ref": "#/$defs/AddNode"
+            },
+            {
+              "$ref": "#/$defs/SubNode"
+            },
+            {
+              "$ref": "#/$defs/MulNode"
+            },
+            {
+              "$ref": "#/$defs/DivNode"
+            },
+            {
+              "$ref": "#/$defs/MinNode"
+            },
+            {
+              "$ref": "#/$defs/MaxNode"
+            },
+            {
+              "$ref": "#/$defs/RoundNode"
+            },
+            {
+              "$ref": "#/$defs/DateAddNode"
+            },
+            {
+              "$ref": "#/$defs/DateDiffNode"
+            },
+            {
+              "$ref": "#/$defs/CoalesceNode"
+            },
+            {
+              "$ref": "#/$defs/VarNode"
+            },
+            {
+              "$ref": "#/$defs/ConstNode"
+            }
+          ],
+          "title": "Right"
+        }
+      },
+      "required": [
+        "op",
+        "left",
+        "right"
+      ],
+      "title": "NeNode",
+      "type": "object"
+    },
+    "NotNode": {
+      "properties": {
+        "op": {
+          "const": "not",
+          "enum": [
+            "not"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "arg": {
+          "discriminator": {
+            "mapping": {
+              "add": "#/$defs/AddNode",
+              "and": "#/$defs/AndNode",
+              "between": "#/$defs/BetweenNode",
+              "coalesce": "#/$defs/CoalesceNode",
+              "const": "#/$defs/ConstNode",
+              "date_add": "#/$defs/DateAddNode",
+              "date_diff": "#/$defs/DateDiffNode",
+              "div": "#/$defs/DivNode",
+              "eq": "#/$defs/EqNode",
+              "gt": "#/$defs/GtNode",
+              "gte": "#/$defs/GteNode",
+              "in": "#/$defs/InNode",
+              "lt": "#/$defs/LtNode",
+              "lte": "#/$defs/LteNode",
+              "max": "#/$defs/MaxNode",
+              "min": "#/$defs/MinNode",
+              "mul": "#/$defs/MulNode",
+              "ne": "#/$defs/NeNode",
+              "not": "#/$defs/NotNode",
+              "or": "#/$defs/OrNode",
+              "round": "#/$defs/RoundNode",
+              "sub": "#/$defs/SubNode",
+              "var": "#/$defs/VarNode"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AndNode"
+            },
+            {
+              "$ref": "#/$defs/OrNode"
+            },
+            {
+              "$ref": "#/$defs/NotNode"
+            },
+            {
+              "$ref": "#/$defs/EqNode"
+            },
+            {
+              "$ref": "#/$defs/NeNode"
+            },
+            {
+              "$ref": "#/$defs/LtNode"
+            },
+            {
+              "$ref": "#/$defs/LteNode"
+            },
+            {
+              "$ref": "#/$defs/GtNode"
+            },
+            {
+              "$ref": "#/$defs/GteNode"
+            },
+            {
+              "$ref": "#/$defs/InNode"
+            },
+            {
+              "$ref": "#/$defs/BetweenNode"
+            },
+            {
+              "$ref": "#/$defs/AddNode"
+            },
+            {
+              "$ref": "#/$defs/SubNode"
+            },
+            {
+              "$ref": "#/$defs/MulNode"
+            },
+            {
+              "$ref": "#/$defs/DivNode"
+            },
+            {
+              "$ref": "#/$defs/MinNode"
+            },
+            {
+              "$ref": "#/$defs/MaxNode"
+            },
+            {
+              "$ref": "#/$defs/RoundNode"
+            },
+            {
+              "$ref": "#/$defs/DateAddNode"
+            },
+            {
+              "$ref": "#/$defs/DateDiffNode"
+            },
+            {
+              "$ref": "#/$defs/CoalesceNode"
+            },
+            {
+              "$ref": "#/$defs/VarNode"
+            },
+            {
+              "$ref": "#/$defs/ConstNode"
+            }
+          ],
+          "title": "Arg"
+        }
+      },
+      "required": [
+        "op",
+        "arg"
+      ],
+      "title": "NotNode",
+      "type": "object"
+    },
+    "OrNode": {
+      "properties": {
+        "op": {
+          "const": "or",
+          "enum": [
+            "or"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "args": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "add": "#/$defs/AddNode",
+                "and": "#/$defs/AndNode",
+                "between": "#/$defs/BetweenNode",
+                "coalesce": "#/$defs/CoalesceNode",
+                "const": "#/$defs/ConstNode",
+                "date_add": "#/$defs/DateAddNode",
+                "date_diff": "#/$defs/DateDiffNode",
+                "div": "#/$defs/DivNode",
+                "eq": "#/$defs/EqNode",
+                "gt": "#/$defs/GtNode",
+                "gte": "#/$defs/GteNode",
+                "in": "#/$defs/InNode",
+                "lt": "#/$defs/LtNode",
+                "lte": "#/$defs/LteNode",
+                "max": "#/$defs/MaxNode",
+                "min": "#/$defs/MinNode",
+                "mul": "#/$defs/MulNode",
+                "ne": "#/$defs/NeNode",
+                "not": "#/$defs/NotNode",
+                "or": "#/$defs/OrNode",
+                "round": "#/$defs/RoundNode",
+                "sub": "#/$defs/SubNode",
+                "var": "#/$defs/VarNode"
+              },
+              "propertyName": "op"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/AndNode"
+              },
+              {
+                "$ref": "#/$defs/OrNode"
+              },
+              {
+                "$ref": "#/$defs/NotNode"
+              },
+              {
+                "$ref": "#/$defs/EqNode"
+              },
+              {
+                "$ref": "#/$defs/NeNode"
+              },
+              {
+                "$ref": "#/$defs/LtNode"
+              },
+              {
+                "$ref": "#/$defs/LteNode"
+              },
+              {
+                "$ref": "#/$defs/GtNode"
+              },
+              {
+                "$ref": "#/$defs/GteNode"
+              },
+              {
+                "$ref": "#/$defs/InNode"
+              },
+              {
+                "$ref": "#/$defs/BetweenNode"
+              },
+              {
+                "$ref": "#/$defs/AddNode"
+              },
+              {
+                "$ref": "#/$defs/SubNode"
+              },
+              {
+                "$ref": "#/$defs/MulNode"
+              },
+              {
+                "$ref": "#/$defs/DivNode"
+              },
+              {
+                "$ref": "#/$defs/MinNode"
+              },
+              {
+                "$ref": "#/$defs/MaxNode"
+              },
+              {
+                "$ref": "#/$defs/RoundNode"
+              },
+              {
+                "$ref": "#/$defs/DateAddNode"
+              },
+              {
+                "$ref": "#/$defs/DateDiffNode"
+              },
+              {
+                "$ref": "#/$defs/CoalesceNode"
+              },
+              {
+                "$ref": "#/$defs/VarNode"
+              },
+              {
+                "$ref": "#/$defs/ConstNode"
+              }
+            ]
+          },
+          "minItems": 2,
+          "title": "Args",
+          "type": "array"
+        }
+      },
+      "required": [
+        "op",
+        "args"
+      ],
+      "title": "OrNode",
+      "type": "object"
+    },
+    "Outcome": {
+      "properties": {
+        "eligible": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "add": "#/$defs/AddNode",
+                  "and": "#/$defs/AndNode",
+                  "between": "#/$defs/BetweenNode",
+                  "coalesce": "#/$defs/CoalesceNode",
+                  "const": "#/$defs/ConstNode",
+                  "date_add": "#/$defs/DateAddNode",
+                  "date_diff": "#/$defs/DateDiffNode",
+                  "div": "#/$defs/DivNode",
+                  "eq": "#/$defs/EqNode",
+                  "gt": "#/$defs/GtNode",
+                  "gte": "#/$defs/GteNode",
+                  "in": "#/$defs/InNode",
+                  "lt": "#/$defs/LtNode",
+                  "lte": "#/$defs/LteNode",
+                  "max": "#/$defs/MaxNode",
+                  "min": "#/$defs/MinNode",
+                  "mul": "#/$defs/MulNode",
+                  "ne": "#/$defs/NeNode",
+                  "not": "#/$defs/NotNode",
+                  "or": "#/$defs/OrNode",
+                  "round": "#/$defs/RoundNode",
+                  "sub": "#/$defs/SubNode",
+                  "var": "#/$defs/VarNode"
+                },
+                "propertyName": "op"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/AndNode"
+                },
+                {
+                  "$ref": "#/$defs/OrNode"
+                },
+                {
+                  "$ref": "#/$defs/NotNode"
+                },
+                {
+                  "$ref": "#/$defs/EqNode"
+                },
+                {
+                  "$ref": "#/$defs/NeNode"
+                },
+                {
+                  "$ref": "#/$defs/LtNode"
+                },
+                {
+                  "$ref": "#/$defs/LteNode"
+                },
+                {
+                  "$ref": "#/$defs/GtNode"
+                },
+                {
+                  "$ref": "#/$defs/GteNode"
+                },
+                {
+                  "$ref": "#/$defs/InNode"
+                },
+                {
+                  "$ref": "#/$defs/BetweenNode"
+                },
+                {
+                  "$ref": "#/$defs/AddNode"
+                },
+                {
+                  "$ref": "#/$defs/SubNode"
+                },
+                {
+                  "$ref": "#/$defs/MulNode"
+                },
+                {
+                  "$ref": "#/$defs/DivNode"
+                },
+                {
+                  "$ref": "#/$defs/MinNode"
+                },
+                {
+                  "$ref": "#/$defs/MaxNode"
+                },
+                {
+                  "$ref": "#/$defs/RoundNode"
+                },
+                {
+                  "$ref": "#/$defs/DateAddNode"
+                },
+                {
+                  "$ref": "#/$defs/DateDiffNode"
+                },
+                {
+                  "$ref": "#/$defs/CoalesceNode"
+                },
+                {
+                  "$ref": "#/$defs/VarNode"
+                },
+                {
+                  "$ref": "#/$defs/ConstNode"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Eligible"
+        },
+        "amount": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "add": "#/$defs/AddNode",
+                  "and": "#/$defs/AndNode",
+                  "between": "#/$defs/BetweenNode",
+                  "coalesce": "#/$defs/CoalesceNode",
+                  "const": "#/$defs/ConstNode",
+                  "date_add": "#/$defs/DateAddNode",
+                  "date_diff": "#/$defs/DateDiffNode",
+                  "div": "#/$defs/DivNode",
+                  "eq": "#/$defs/EqNode",
+                  "gt": "#/$defs/GtNode",
+                  "gte": "#/$defs/GteNode",
+                  "in": "#/$defs/InNode",
+                  "lt": "#/$defs/LtNode",
+                  "lte": "#/$defs/LteNode",
+                  "max": "#/$defs/MaxNode",
+                  "min": "#/$defs/MinNode",
+                  "mul": "#/$defs/MulNode",
+                  "ne": "#/$defs/NeNode",
+                  "not": "#/$defs/NotNode",
+                  "or": "#/$defs/OrNode",
+                  "round": "#/$defs/RoundNode",
+                  "sub": "#/$defs/SubNode",
+                  "var": "#/$defs/VarNode"
+                },
+                "propertyName": "op"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/AndNode"
+                },
+                {
+                  "$ref": "#/$defs/OrNode"
+                },
+                {
+                  "$ref": "#/$defs/NotNode"
+                },
+                {
+                  "$ref": "#/$defs/EqNode"
+                },
+                {
+                  "$ref": "#/$defs/NeNode"
+                },
+                {
+                  "$ref": "#/$defs/LtNode"
+                },
+                {
+                  "$ref": "#/$defs/LteNode"
+                },
+                {
+                  "$ref": "#/$defs/GtNode"
+                },
+                {
+                  "$ref": "#/$defs/GteNode"
+                },
+                {
+                  "$ref": "#/$defs/InNode"
+                },
+                {
+                  "$ref": "#/$defs/BetweenNode"
+                },
+                {
+                  "$ref": "#/$defs/AddNode"
+                },
+                {
+                  "$ref": "#/$defs/SubNode"
+                },
+                {
+                  "$ref": "#/$defs/MulNode"
+                },
+                {
+                  "$ref": "#/$defs/DivNode"
+                },
+                {
+                  "$ref": "#/$defs/MinNode"
+                },
+                {
+                  "$ref": "#/$defs/MaxNode"
+                },
+                {
+                  "$ref": "#/$defs/RoundNode"
+                },
+                {
+                  "$ref": "#/$defs/DateAddNode"
+                },
+                {
+                  "$ref": "#/$defs/DateDiffNode"
+                },
+                {
+                  "$ref": "#/$defs/CoalesceNode"
+                },
+                {
+                  "$ref": "#/$defs/VarNode"
+                },
+                {
+                  "$ref": "#/$defs/ConstNode"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Amount"
+        },
+        "rate": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "add": "#/$defs/AddNode",
+                  "and": "#/$defs/AndNode",
+                  "between": "#/$defs/BetweenNode",
+                  "coalesce": "#/$defs/CoalesceNode",
+                  "const": "#/$defs/ConstNode",
+                  "date_add": "#/$defs/DateAddNode",
+                  "date_diff": "#/$defs/DateDiffNode",
+                  "div": "#/$defs/DivNode",
+                  "eq": "#/$defs/EqNode",
+                  "gt": "#/$defs/GtNode",
+                  "gte": "#/$defs/GteNode",
+                  "in": "#/$defs/InNode",
+                  "lt": "#/$defs/LtNode",
+                  "lte": "#/$defs/LteNode",
+                  "max": "#/$defs/MaxNode",
+                  "min": "#/$defs/MinNode",
+                  "mul": "#/$defs/MulNode",
+                  "ne": "#/$defs/NeNode",
+                  "not": "#/$defs/NotNode",
+                  "or": "#/$defs/OrNode",
+                  "round": "#/$defs/RoundNode",
+                  "sub": "#/$defs/SubNode",
+                  "var": "#/$defs/VarNode"
+                },
+                "propertyName": "op"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/AndNode"
+                },
+                {
+                  "$ref": "#/$defs/OrNode"
+                },
+                {
+                  "$ref": "#/$defs/NotNode"
+                },
+                {
+                  "$ref": "#/$defs/EqNode"
+                },
+                {
+                  "$ref": "#/$defs/NeNode"
+                },
+                {
+                  "$ref": "#/$defs/LtNode"
+                },
+                {
+                  "$ref": "#/$defs/LteNode"
+                },
+                {
+                  "$ref": "#/$defs/GtNode"
+                },
+                {
+                  "$ref": "#/$defs/GteNode"
+                },
+                {
+                  "$ref": "#/$defs/InNode"
+                },
+                {
+                  "$ref": "#/$defs/BetweenNode"
+                },
+                {
+                  "$ref": "#/$defs/AddNode"
+                },
+                {
+                  "$ref": "#/$defs/SubNode"
+                },
+                {
+                  "$ref": "#/$defs/MulNode"
+                },
+                {
+                  "$ref": "#/$defs/DivNode"
+                },
+                {
+                  "$ref": "#/$defs/MinNode"
+                },
+                {
+                  "$ref": "#/$defs/MaxNode"
+                },
+                {
+                  "$ref": "#/$defs/RoundNode"
+                },
+                {
+                  "$ref": "#/$defs/DateAddNode"
+                },
+                {
+                  "$ref": "#/$defs/DateDiffNode"
+                },
+                {
+                  "$ref": "#/$defs/CoalesceNode"
+                },
+                {
+                  "$ref": "#/$defs/VarNode"
+                },
+                {
+                  "$ref": "#/$defs/ConstNode"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rate"
+        },
+        "reason_code": {
+          "default": "",
+          "title": "Reason Code",
+          "type": "string"
+        },
+        "due_date": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "add": "#/$defs/AddNode",
+                  "and": "#/$defs/AndNode",
+                  "between": "#/$defs/BetweenNode",
+                  "coalesce": "#/$defs/CoalesceNode",
+                  "const": "#/$defs/ConstNode",
+                  "date_add": "#/$defs/DateAddNode",
+                  "date_diff": "#/$defs/DateDiffNode",
+                  "div": "#/$defs/DivNode",
+                  "eq": "#/$defs/EqNode",
+                  "gt": "#/$defs/GtNode",
+                  "gte": "#/$defs/GteNode",
+                  "in": "#/$defs/InNode",
+                  "lt": "#/$defs/LtNode",
+                  "lte": "#/$defs/LteNode",
+                  "max": "#/$defs/MaxNode",
+                  "min": "#/$defs/MinNode",
+                  "mul": "#/$defs/MulNode",
+                  "ne": "#/$defs/NeNode",
+                  "not": "#/$defs/NotNode",
+                  "or": "#/$defs/OrNode",
+                  "round": "#/$defs/RoundNode",
+                  "sub": "#/$defs/SubNode",
+                  "var": "#/$defs/VarNode"
+                },
+                "propertyName": "op"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/AndNode"
+                },
+                {
+                  "$ref": "#/$defs/OrNode"
+                },
+                {
+                  "$ref": "#/$defs/NotNode"
+                },
+                {
+                  "$ref": "#/$defs/EqNode"
+                },
+                {
+                  "$ref": "#/$defs/NeNode"
+                },
+                {
+                  "$ref": "#/$defs/LtNode"
+                },
+                {
+                  "$ref": "#/$defs/LteNode"
+                },
+                {
+                  "$ref": "#/$defs/GtNode"
+                },
+                {
+                  "$ref": "#/$defs/GteNode"
+                },
+                {
+                  "$ref": "#/$defs/InNode"
+                },
+                {
+                  "$ref": "#/$defs/BetweenNode"
+                },
+                {
+                  "$ref": "#/$defs/AddNode"
+                },
+                {
+                  "$ref": "#/$defs/SubNode"
+                },
+                {
+                  "$ref": "#/$defs/MulNode"
+                },
+                {
+                  "$ref": "#/$defs/DivNode"
+                },
+                {
+                  "$ref": "#/$defs/MinNode"
+                },
+                {
+                  "$ref": "#/$defs/MaxNode"
+                },
+                {
+                  "$ref": "#/$defs/RoundNode"
+                },
+                {
+                  "$ref": "#/$defs/DateAddNode"
+                },
+                {
+                  "$ref": "#/$defs/DateDiffNode"
+                },
+                {
+                  "$ref": "#/$defs/CoalesceNode"
+                },
+                {
+                  "$ref": "#/$defs/VarNode"
+                },
+                {
+                  "$ref": "#/$defs/ConstNode"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Due Date"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        }
+      },
+      "title": "Outcome",
+      "type": "object"
+    },
+    "Penalty": {
+      "description": "Describes the penalty for non-compliance with this rule.",
+      "properties": {
+        "description": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Description",
+          "type": "object"
+        },
+        "amount_expression": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "add": "#/$defs/AddNode",
+                  "and": "#/$defs/AndNode",
+                  "between": "#/$defs/BetweenNode",
+                  "coalesce": "#/$defs/CoalesceNode",
+                  "const": "#/$defs/ConstNode",
+                  "date_add": "#/$defs/DateAddNode",
+                  "date_diff": "#/$defs/DateDiffNode",
+                  "div": "#/$defs/DivNode",
+                  "eq": "#/$defs/EqNode",
+                  "gt": "#/$defs/GtNode",
+                  "gte": "#/$defs/GteNode",
+                  "in": "#/$defs/InNode",
+                  "lt": "#/$defs/LtNode",
+                  "lte": "#/$defs/LteNode",
+                  "max": "#/$defs/MaxNode",
+                  "min": "#/$defs/MinNode",
+                  "mul": "#/$defs/MulNode",
+                  "ne": "#/$defs/NeNode",
+                  "not": "#/$defs/NotNode",
+                  "or": "#/$defs/OrNode",
+                  "round": "#/$defs/RoundNode",
+                  "sub": "#/$defs/SubNode",
+                  "var": "#/$defs/VarNode"
+                },
+                "propertyName": "op"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/AndNode"
+                },
+                {
+                  "$ref": "#/$defs/OrNode"
+                },
+                {
+                  "$ref": "#/$defs/NotNode"
+                },
+                {
+                  "$ref": "#/$defs/EqNode"
+                },
+                {
+                  "$ref": "#/$defs/NeNode"
+                },
+                {
+                  "$ref": "#/$defs/LtNode"
+                },
+                {
+                  "$ref": "#/$defs/LteNode"
+                },
+                {
+                  "$ref": "#/$defs/GtNode"
+                },
+                {
+                  "$ref": "#/$defs/GteNode"
+                },
+                {
+                  "$ref": "#/$defs/InNode"
+                },
+                {
+                  "$ref": "#/$defs/BetweenNode"
+                },
+                {
+                  "$ref": "#/$defs/AddNode"
+                },
+                {
+                  "$ref": "#/$defs/SubNode"
+                },
+                {
+                  "$ref": "#/$defs/MulNode"
+                },
+                {
+                  "$ref": "#/$defs/DivNode"
+                },
+                {
+                  "$ref": "#/$defs/MinNode"
+                },
+                {
+                  "$ref": "#/$defs/MaxNode"
+                },
+                {
+                  "$ref": "#/$defs/RoundNode"
+                },
+                {
+                  "$ref": "#/$defs/DateAddNode"
+                },
+                {
+                  "$ref": "#/$defs/DateDiffNode"
+                },
+                {
+                  "$ref": "#/$defs/CoalesceNode"
+                },
+                {
+                  "$ref": "#/$defs/VarNode"
+                },
+                {
+                  "$ref": "#/$defs/ConstNode"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Amount Expression"
+        },
+        "per_day": {
+          "default": false,
+          "title": "Per Day",
+          "type": "boolean"
+        },
+        "max_amount": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Amount"
+        },
+        "section_reference": {
+          "default": "",
+          "title": "Section Reference",
+          "type": "string"
+        }
+      },
+      "title": "Penalty",
+      "type": "object"
+    },
+    "Provenance": {
+      "description": "Tracks AI-assisted authorship of the rule for audit purposes.",
+      "properties": {
+        "model_name": {
+          "default": "",
+          "title": "Model Name",
+          "type": "string"
+        },
+        "prompt_hash": {
+          "default": "",
+          "title": "Prompt Hash",
+          "type": "string"
+        },
+        "temperature": {
+          "default": 0.0,
+          "title": "Temperature",
+          "type": "number"
+        },
+        "human_edited": {
+          "default": true,
+          "title": "Human Edited",
+          "type": "boolean"
+        }
+      },
+      "title": "Provenance",
+      "type": "object"
+    },
+    "ReviewRecord": {
+      "properties": {
+        "author": {
+          "title": "Author",
+          "type": "string"
+        },
+        "reviewers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reviewers",
+          "type": "array"
+        },
+        "approvals": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Approvals",
+          "type": "array"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        },
+        "reviewed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reviewed At"
+        }
+      },
+      "required": [
+        "author"
+      ],
+      "title": "ReviewRecord",
+      "type": "object"
+    },
+    "RoundNode": {
+      "properties": {
+        "op": {
+          "const": "round",
+          "enum": [
+            "round"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "value": {
+          "discriminator": {
+            "mapping": {
+              "add": "#/$defs/AddNode",
+              "and": "#/$defs/AndNode",
+              "between": "#/$defs/BetweenNode",
+              "coalesce": "#/$defs/CoalesceNode",
+              "const": "#/$defs/ConstNode",
+              "date_add": "#/$defs/DateAddNode",
+              "date_diff": "#/$defs/DateDiffNode",
+              "div": "#/$defs/DivNode",
+              "eq": "#/$defs/EqNode",
+              "gt": "#/$defs/GtNode",
+              "gte": "#/$defs/GteNode",
+              "in": "#/$defs/InNode",
+              "lt": "#/$defs/LtNode",
+              "lte": "#/$defs/LteNode",
+              "max": "#/$defs/MaxNode",
+              "min": "#/$defs/MinNode",
+              "mul": "#/$defs/MulNode",
+              "ne": "#/$defs/NeNode",
+              "not": "#/$defs/NotNode",
+              "or": "#/$defs/OrNode",
+              "round": "#/$defs/RoundNode",
+              "sub": "#/$defs/SubNode",
+              "var": "#/$defs/VarNode"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AndNode"
+            },
+            {
+              "$ref": "#/$defs/OrNode"
+            },
+            {
+              "$ref": "#/$defs/NotNode"
+            },
+            {
+              "$ref": "#/$defs/EqNode"
+            },
+            {
+              "$ref": "#/$defs/NeNode"
+            },
+            {
+              "$ref": "#/$defs/LtNode"
+            },
+            {
+              "$ref": "#/$defs/LteNode"
+            },
+            {
+              "$ref": "#/$defs/GtNode"
+            },
+            {
+              "$ref": "#/$defs/GteNode"
+            },
+            {
+              "$ref": "#/$defs/InNode"
+            },
+            {
+              "$ref": "#/$defs/BetweenNode"
+            },
+            {
+              "$ref": "#/$defs/AddNode"
+            },
+            {
+              "$ref": "#/$defs/SubNode"
+            },
+            {
+              "$ref": "#/$defs/MulNode"
+            },
+            {
+              "$ref": "#/$defs/DivNode"
+            },
+            {
+              "$ref": "#/$defs/MinNode"
+            },
+            {
+              "$ref": "#/$defs/MaxNode"
+            },
+            {
+              "$ref": "#/$defs/RoundNode"
+            },
+            {
+              "$ref": "#/$defs/DateAddNode"
+            },
+            {
+              "$ref": "#/$defs/DateDiffNode"
+            },
+            {
+              "$ref": "#/$defs/CoalesceNode"
+            },
+            {
+              "$ref": "#/$defs/VarNode"
+            },
+            {
+              "$ref": "#/$defs/ConstNode"
+            }
+          ],
+          "title": "Value"
+        },
+        "decimals": {
+          "default": 2,
+          "title": "Decimals",
+          "type": "integer"
+        },
+        "mode": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/RoundingMode"
+            }
+          ],
+          "default": "ROUND_HALF_UP"
+        }
+      },
+      "required": [
+        "op",
+        "value"
+      ],
+      "title": "RoundNode",
+      "type": "object"
+    },
+    "RoundingMode": {
+      "enum": [
+        "ROUND_HALF_UP",
+        "ROUND_HALF_EVEN",
+        "ROUND_CEILING",
+        "ROUND_FLOOR",
+        "ROUND_DOWN"
+      ],
+      "title": "RoundingMode",
+      "type": "string"
+    },
+    "Rule": {
+      "description": "A single versioned, jurisdictionally-scoped compliance rule.\n\nRules are the atomic unit of a Rule Pack.  Each rule is independently\nversioned and can supersede an earlier rule via ``supersedes``.",
+      "properties": {
+        "rule_id": {
+          "description": "Dot-separated slug, e.g. gst.late_fee.gstr3b or income_tax_tds.194c",
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9][a-z0-9_]*)*$",
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "version": {
+          "description": "Semver string, e.g. 1.0.0",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "title": "Version",
+          "type": "string"
+        },
+        "jurisdiction": {
+          "$ref": "#/$defs/Jurisdiction"
+        },
+        "domain": {
+          "$ref": "#/$defs/Domain"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "summary": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Multilingual summary keyed to IETF language tags (en, hi, kn, te, …)",
+          "title": "Summary",
+          "type": "object"
+        },
+        "obligation": {
+          "default": "",
+          "title": "Obligation",
+          "type": "string"
+        },
+        "actor": {
+          "default": "",
+          "title": "Actor",
+          "type": "string"
+        },
+        "effective_from": {
+          "format": "date",
+          "title": "Effective From",
+          "type": "string"
+        },
+        "effective_to": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective To"
+        },
+        "supersedes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "rule_id@version of the rule this one replaces, e.g. gst.late_fee.gstr3b@1.0.0",
+          "title": "Supersedes"
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/RuleStatus"
+            }
+          ],
+          "default": "draft"
+        },
+        "inputs": {
+          "items": {
+            "$ref": "#/$defs/InputVariable"
+          },
+          "title": "Inputs",
+          "type": "array"
+        },
+        "thresholds": {
+          "items": {
+            "$ref": "#/$defs/Threshold"
+          },
+          "title": "Thresholds",
+          "type": "array"
+        },
+        "conditions": {
+          "items": {
+            "$ref": "#/$defs/Condition"
+          },
+          "title": "Conditions",
+          "type": "array"
+        },
+        "calculations": {
+          "items": {
+            "$ref": "#/$defs/Calculation"
+          },
+          "title": "Calculations",
+          "type": "array"
+        },
+        "outcomes": {
+          "items": {
+            "$ref": "#/$defs/Outcome"
+          },
+          "title": "Outcomes",
+          "type": "array"
+        },
+        "documents_required": {
+          "items": {
+            "$ref": "#/$defs/DocumentRequired"
+          },
+          "title": "Documents Required",
+          "type": "array"
+        },
+        "penalty": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Penalty"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "exceptions": {
+          "items": {
+            "$ref": "#/$defs/Exception_"
+          },
+          "title": "Exceptions",
+          "type": "array"
+        },
+        "legal_references": {
+          "items": {
+            "$ref": "#/$defs/LegalReference"
+          },
+          "title": "Legal References",
+          "type": "array"
+        },
+        "citations": {
+          "items": {
+            "$ref": "#/$defs/Citation"
+          },
+          "title": "Citations",
+          "type": "array"
+        },
+        "examples": {
+          "items": {
+            "$ref": "#/$defs/RuleExample"
+          },
+          "title": "Examples",
+          "type": "array"
+        },
+        "tests": {
+          "items": {
+            "$ref": "#/$defs/RuleTest"
+          },
+          "title": "Tests",
+          "type": "array"
+        },
+        "review": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReviewRecord"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "confidence": {
+          "$ref": "#/$defs/ConfidenceRecord"
+        },
+        "changelog": {
+          "items": {
+            "$ref": "#/$defs/ChangelogEntry"
+          },
+          "title": "Changelog",
+          "type": "array"
+        },
+        "signature": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ed25519Signature"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "rule_id",
+        "version",
+        "jurisdiction",
+        "domain",
+        "title",
+        "effective_from"
+      ],
+      "title": "Rule",
+      "type": "object"
+    },
+    "RuleExample": {
+      "properties": {
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "inputs": {
+          "title": "Inputs",
+          "type": "object"
+        },
+        "expected_outcome": {
+          "title": "Expected Outcome",
+          "type": "object"
+        }
+      },
+      "required": [
+        "description",
+        "inputs",
+        "expected_outcome"
+      ],
+      "title": "RuleExample",
+      "type": "object"
+    },
+    "RuleStatus": {
+      "enum": [
+        "draft",
+        "in_review",
+        "approved",
+        "active",
+        "deprecated",
+        "rejected"
+      ],
+      "title": "RuleStatus",
+      "type": "string"
+    },
+    "RuleTest": {
+      "properties": {
+        "test_id": {
+          "title": "Test Id",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "inputs": {
+          "title": "Inputs",
+          "type": "object"
+        },
+        "expected": {
+          "title": "Expected",
+          "type": "object"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "test_id",
+        "inputs",
+        "expected"
+      ],
+      "title": "RuleTest",
+      "type": "object"
+    },
+    "SectionAlias": {
+      "description": "Maps an old section number to its new equivalent.",
+      "properties": {
+        "old_act": {
+          "title": "Old Act",
+          "type": "string"
+        },
+        "old_section": {
+          "title": "Old Section",
+          "type": "string"
+        },
+        "new_act": {
+          "title": "New Act",
+          "type": "string"
+        },
+        "new_section": {
+          "title": "New Section",
+          "type": "string"
+        },
+        "effective_date": {
+          "format": "date",
+          "title": "Effective Date",
+          "type": "string"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        }
+      },
+      "required": [
+        "old_act",
+        "old_section",
+        "new_act",
+        "new_section",
+        "effective_date"
+      ],
+      "title": "SectionAlias",
+      "type": "object"
+    },
+    "SubNode": {
+      "properties": {
+        "op": {
+          "const": "sub",
+          "enum": [
+            "sub"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "left": {
+          "discriminator": {
+            "mapping": {
+              "add": "#/$defs/AddNode",
+              "and": "#/$defs/AndNode",
+              "between": "#/$defs/BetweenNode",
+              "coalesce": "#/$defs/CoalesceNode",
+              "const": "#/$defs/ConstNode",
+              "date_add": "#/$defs/DateAddNode",
+              "date_diff": "#/$defs/DateDiffNode",
+              "div": "#/$defs/DivNode",
+              "eq": "#/$defs/EqNode",
+              "gt": "#/$defs/GtNode",
+              "gte": "#/$defs/GteNode",
+              "in": "#/$defs/InNode",
+              "lt": "#/$defs/LtNode",
+              "lte": "#/$defs/LteNode",
+              "max": "#/$defs/MaxNode",
+              "min": "#/$defs/MinNode",
+              "mul": "#/$defs/MulNode",
+              "ne": "#/$defs/NeNode",
+              "not": "#/$defs/NotNode",
+              "or": "#/$defs/OrNode",
+              "round": "#/$defs/RoundNode",
+              "sub": "#/$defs/SubNode",
+              "var": "#/$defs/VarNode"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AndNode"
+            },
+            {
+              "$ref": "#/$defs/OrNode"
+            },
+            {
+              "$ref": "#/$defs/NotNode"
+            },
+            {
+              "$ref": "#/$defs/EqNode"
+            },
+            {
+              "$ref": "#/$defs/NeNode"
+            },
+            {
+              "$ref": "#/$defs/LtNode"
+            },
+            {
+              "$ref": "#/$defs/LteNode"
+            },
+            {
+              "$ref": "#/$defs/GtNode"
+            },
+            {
+              "$ref": "#/$defs/GteNode"
+            },
+            {
+              "$ref": "#/$defs/InNode"
+            },
+            {
+              "$ref": "#/$defs/BetweenNode"
+            },
+            {
+              "$ref": "#/$defs/AddNode"
+            },
+            {
+              "$ref": "#/$defs/SubNode"
+            },
+            {
+              "$ref": "#/$defs/MulNode"
+            },
+            {
+              "$ref": "#/$defs/DivNode"
+            },
+            {
+              "$ref": "#/$defs/MinNode"
+            },
+            {
+              "$ref": "#/$defs/MaxNode"
+            },
+            {
+              "$ref": "#/$defs/RoundNode"
+            },
+            {
+              "$ref": "#/$defs/DateAddNode"
+            },
+            {
+              "$ref": "#/$defs/DateDiffNode"
+            },
+            {
+              "$ref": "#/$defs/CoalesceNode"
+            },
+            {
+              "$ref": "#/$defs/VarNode"
+            },
+            {
+              "$ref": "#/$defs/ConstNode"
+            }
+          ],
+          "title": "Left"
+        },
+        "right": {
+          "discriminator": {
+            "mapping": {
+              "add": "#/$defs/AddNode",
+              "and": "#/$defs/AndNode",
+              "between": "#/$defs/BetweenNode",
+              "coalesce": "#/$defs/CoalesceNode",
+              "const": "#/$defs/ConstNode",
+              "date_add": "#/$defs/DateAddNode",
+              "date_diff": "#/$defs/DateDiffNode",
+              "div": "#/$defs/DivNode",
+              "eq": "#/$defs/EqNode",
+              "gt": "#/$defs/GtNode",
+              "gte": "#/$defs/GteNode",
+              "in": "#/$defs/InNode",
+              "lt": "#/$defs/LtNode",
+              "lte": "#/$defs/LteNode",
+              "max": "#/$defs/MaxNode",
+              "min": "#/$defs/MinNode",
+              "mul": "#/$defs/MulNode",
+              "ne": "#/$defs/NeNode",
+              "not": "#/$defs/NotNode",
+              "or": "#/$defs/OrNode",
+              "round": "#/$defs/RoundNode",
+              "sub": "#/$defs/SubNode",
+              "var": "#/$defs/VarNode"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AndNode"
+            },
+            {
+              "$ref": "#/$defs/OrNode"
+            },
+            {
+              "$ref": "#/$defs/NotNode"
+            },
+            {
+              "$ref": "#/$defs/EqNode"
+            },
+            {
+              "$ref": "#/$defs/NeNode"
+            },
+            {
+              "$ref": "#/$defs/LtNode"
+            },
+            {
+              "$ref": "#/$defs/LteNode"
+            },
+            {
+              "$ref": "#/$defs/GtNode"
+            },
+            {
+              "$ref": "#/$defs/GteNode"
+            },
+            {
+              "$ref": "#/$defs/InNode"
+            },
+            {
+              "$ref": "#/$defs/BetweenNode"
+            },
+            {
+              "$ref": "#/$defs/AddNode"
+            },
+            {
+              "$ref": "#/$defs/SubNode"
+            },
+            {
+              "$ref": "#/$defs/MulNode"
+            },
+            {
+              "$ref": "#/$defs/DivNode"
+            },
+            {
+              "$ref": "#/$defs/MinNode"
+            },
+            {
+              "$ref": "#/$defs/MaxNode"
+            },
+            {
+              "$ref": "#/$defs/RoundNode"
+            },
+            {
+              "$ref": "#/$defs/DateAddNode"
+            },
+            {
+              "$ref": "#/$defs/DateDiffNode"
+            },
+            {
+              "$ref": "#/$defs/CoalesceNode"
+            },
+            {
+              "$ref": "#/$defs/VarNode"
+            },
+            {
+              "$ref": "#/$defs/ConstNode"
+            }
+          ],
+          "title": "Right"
+        }
+      },
+      "required": [
+        "op",
+        "left",
+        "right"
+      ],
+      "title": "SubNode",
+      "type": "object"
+    },
+    "Threshold": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "unit": {
+          "default": "INR",
+          "title": "Unit",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "legal_basis": {
+          "default": "",
+          "title": "Legal Basis",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ],
+      "title": "Threshold",
+      "type": "object"
+    },
+    "VarNode": {
+      "description": "Reference to a named input variable.",
+      "properties": {
+        "op": {
+          "const": "var",
+          "enum": [
+            "var"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "op",
+        "name"
+      ],
+      "title": "VarNode",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

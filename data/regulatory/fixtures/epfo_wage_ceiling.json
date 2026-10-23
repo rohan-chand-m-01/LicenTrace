@@ -1,0 +1,23 @@
+{
+  "source_id": "epfo_circular_wage_ceiling",
+  "authority": "Employees' Provident Fund Organisation",
+  "domain": "payroll_pf",
+  "jurisdiction": "IN",
+  "fetched_at": "2026-01-01T00:00:00Z",
+  "regulations": [
+    {
+      "id": "EPFO_WAGE_CEILING_2014",
+      "title": "PF Statutory Wage Ceiling Revision to ₹15,000",
+      "notification_number": "S.O. 2111(E)",
+      "section": "Section 6, EPF & MP Act 1952",
+      "value": 15000,
+      "unit": "INR_PER_MONTH",
+      "description": "The wage ceiling for determining Provident Fund contributions under Section 6 of the Employees' Provident Funds and Miscellaneous Provisions Act 1952 is hereby revised to fifteen thousand rupees per month with effect from the first day of September 2014.",
+      "effective_date": "2014-09-01",
+      "quote_span": "wage ceiling for determining Provident Fund contributions is hereby revised to fifteen thousand rupees per month",
+      "page": 1,
+      "applies_to": ["PF_REGISTERED"],
+      "state": "ALL"
+    }
+  ]
+}

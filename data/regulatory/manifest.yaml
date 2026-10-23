@@ -1,0 +1,177 @@
+# =============================================================================
+# LicenTrace — Regulatory Source Manifest
+# =============================================================================
+# Every public or mock source ingested by the IRDA crawler is catalogued here.
+# Fields
+# ------
+# id           : stable slug used as the source identifier in Rule Packs
+# url          : authoritative fetch URL (live or mock portal)
+# authority    : issuing body name
+# domain       : gst | income_tax_tds | payroll_pf | payroll_esic |
+#                professional_tax | fssai | labour | other
+# jurisdiction : ISO 3166-2 code (IN for national; IN-KA for state-level)
+# issue_date   : YYYY-MM-DD (best-known; "" = unknown)
+# sha256       : SHA-256 of the last-known downloaded file ("" = not yet fetched)
+# license      : "public_domain" | "cc_by" | "government_open_data" | "mock"
+# fetch_type   : "json_api" | "html_embedded" | "pdf" | "mock_portal"
+# polite_delay_ms : minimum milliseconds between fetches (robots.txt courtesy)
+# =============================================================================
+
+sources:
+
+  # ---------------------------------------------------------------------------
+  # GSTN — Goods and Services Tax Network
+  # ---------------------------------------------------------------------------
+  - id: gstn_mock
+    url: "https://gstn-xi.vercel.app/"
+    authority: "GSTN (Mock)"
+    domain: gst
+    jurisdiction: IN
+    issue_date: "2026-01-01"
+    sha256: ""
+    license: mock
+    fetch_type: html_embedded
+    polite_delay_ms: 2000
+    description: "Mock GSTN portal — GSTR-3B late fee cap, ITC tolerance, slab rates, registration thresholds"
+
+  - id: cbic_gst_notifications
+    url: "https://www.cbic.gov.in/resources//htdocs-cbec/gst/notfns-2026.pdf"
+    authority: "Central Board of Indirect Taxes and Customs (CBIC)"
+    domain: gst
+    jurisdiction: IN
+    issue_date: "2026-01-01"
+    sha256: ""
+    license: government_open_data
+    fetch_type: pdf
+    polite_delay_ms: 5000
+    description: "CBIC GST notifications 2026 — rate amendments, exemptions, procedural circulars"
+    offline_fixture: "data/regulatory/fixtures/cbic_gst_2026.json"
+
+  # ---------------------------------------------------------------------------
+  # EPFO — Employees' Provident Fund Organisation
+  # ---------------------------------------------------------------------------
+  - id: epfo_mock
+    url: "https://epfo-coral.vercel.app/"
+    authority: "EPFO (Mock)"
+    domain: payroll_pf
+    jurisdiction: IN
+    issue_date: "2026-01-01"
+    sha256: ""
+    license: mock
+    fetch_type: html_embedded
+    polite_delay_ms: 2000
+    description: "Mock EPFO portal — PF wage ceiling, contribution rates, ECR due dates"
+
+  - id: epfo_circular_wage_ceiling
+    url: "https://www.epfindia.gov.in/site_docs/PDFs/Circulars/Y2014-15/WageCeilingRevisionCircular.pdf"
+    authority: "Employees' Provident Fund Organisation"
+    domain: payroll_pf
+    jurisdiction: IN
+    issue_date: "2014-08-22"
+    sha256: ""
+    license: government_open_data
+    fetch_type: pdf
+    polite_delay_ms: 5000
+    description: "EPFO wage ceiling revision notification S.O. 2111(E) — ₹15,000/month ceiling"
+    offline_fixture: "data/regulatory/fixtures/epfo_wage_ceiling.json"
+
+  # ---------------------------------------------------------------------------
+  # FSSAI — Food Safety and Standards Authority of India
+  # ---------------------------------------------------------------------------
+  - id: fssai_mock
+    url: "https://fssai-nine.vercel.app/"
+    authority: "FSSAI (Mock)"
+    domain: fssai
+    jurisdiction: IN
+    issue_date: "2026-01-01"
+    sha256: ""
+    license: mock
+    fetch_type: html_embedded
+    polite_delay_ms: 2000
+    description: "Mock FSSAI portal — registration threshold, annual return deadline, license renewal"
+
+  - id: fssai_annual_return_circular
+    url: "https://www.fssai.gov.in/upload/uploadfiles/files/Circular_Annual_Returns_22_09_2021.pdf"
+    authority: "Food Safety and Standards Authority of India"
+    domain: fssai
+    jurisdiction: IN
+    issue_date: "2021-09-22"
+    sha256: ""
+    license: government_open_data
+    fetch_type: pdf
+    polite_delay_ms: 5000
+    description: "FSSAI Annual Return (Form D1) filing circular — due by 31 May each year"
+    offline_fixture: "data/regulatory/fixtures/fssai_annual_return.json"
+
+  # ---------------------------------------------------------------------------
+  # PT — Professional Tax (State-level)
+  # ---------------------------------------------------------------------------
+  - id: pt_states_mock
+    url: "https://state-pt.vercel.app/"
+    authority: "State PT Portal (Mock)"
+    domain: professional_tax
+    jurisdiction: IN
+    issue_date: "2026-01-01"
+    sha256: ""
+    license: mock
+    fetch_type: html_embedded
+    polite_delay_ms: 2000
+    description: "Mock State PT portal — Karnataka, Maharashtra, West Bengal PT slabs"
+
+  - id: ka_pt_act
+    url: "https://www.kar.nic.in/finance/pt/ptact.pdf"
+    authority: "Karnataka Commercial Taxes Department"
+    domain: professional_tax
+    jurisdiction: IN-KA
+    issue_date: "1976-01-01"
+    sha256: ""
+    license: government_open_data
+    fetch_type: pdf
+    polite_delay_ms: 5000
+    description: "Karnataka Tax on Professions, Trades, Callings and Employment Act 1976 — Schedule"
+    offline_fixture: "data/regulatory/fixtures/ka_pt_slabs.json"
+
+  - id: mh_pt_act
+    url: "https://mahagst.gov.in/sites/default/files/ptacteng.pdf"
+    authority: "Maharashtra Finance Department"
+    domain: professional_tax
+    jurisdiction: IN-MH
+    issue_date: "1975-01-01"
+    sha256: ""
+    license: government_open_data
+    fetch_type: pdf
+    polite_delay_ms: 5000
+    description: "Maharashtra State Tax on Professions Act 1975 — Schedule I"
+    offline_fixture: "data/regulatory/fixtures/mh_pt_slabs.json"
+
+  # ---------------------------------------------------------------------------
+  # CBDT — Income Tax / TDS
+  # ---------------------------------------------------------------------------
+  - id: cbdt_tds_circulars
+    url: "https://www.incometaxindia.gov.in/communications/circular/circular2026.pdf"
+    authority: "Central Board of Direct Taxes (CBDT)"
+    domain: income_tax_tds
+    jurisdiction: IN
+    issue_date: "2026-01-01"
+    sha256: ""
+    license: government_open_data
+    fetch_type: pdf
+    polite_delay_ms: 5000
+    description: "CBDT TDS circulars 2026 — Section 194C, 194J rates and thresholds; Section 206AA PAN rule"
+    offline_fixture: "data/regulatory/fixtures/cbdt_tds_2026.json"
+
+  # ---------------------------------------------------------------------------
+  # Labour Laws
+  # ---------------------------------------------------------------------------
+  - id: esic_contribution_rates
+    url: "https://www.esic.nic.in/attachments/circularfile/63a0c7a462e68.pdf"
+    authority: "Employees' State Insurance Corporation"
+    domain: payroll_esic
+    jurisdiction: IN
+    issue_date: "2019-07-01"
+    sha256: ""
+    license: government_open_data
+    fetch_type: pdf
+    polite_delay_ms: 5000
+    description: "ESIC contribution rate revision — Employer 3.25%, Employee 0.75% (effective 1 Jul 2019)"
+    offline_fixture: "data/regulatory/fixtures/esic_rates.json"

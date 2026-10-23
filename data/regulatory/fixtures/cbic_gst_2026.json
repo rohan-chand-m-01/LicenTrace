@@ -1,0 +1,37 @@
+{
+  "source_id": "cbic_gst_notifications",
+  "authority": "Central Board of Indirect Taxes and Customs (CBIC)",
+  "domain": "gst",
+  "jurisdiction": "IN",
+  "fetched_at": "2026-01-01T00:00:00Z",
+  "regulations": [
+    {
+      "id": "CBIC_GST_LATE_FEE_2026",
+      "title": "Maximum Late Fee Cap for GSTR-3B",
+      "notification_number": "GST-Notif-01/2026-CT",
+      "section": "Section 47, CGST Act 2017",
+      "value": 5000,
+      "unit": "INR",
+      "description": "The maximum late fee payable under section 47 of the CGST Act for delayed filing of GSTR-3B shall not exceed five thousand rupees per return period. A daily late fee of fifty rupees applies subject to this cap.",
+      "effective_date": "2026-01-01",
+      "quote_span": "the maximum late fee payable shall not exceed five thousand rupees per return period",
+      "page": 3,
+      "applies_to": ["GST_REGISTERED"],
+      "state": "ALL"
+    },
+    {
+      "id": "CBIC_ITC_TOLERANCE_2026",
+      "title": "ITC Claim Tolerance Under Rule 36(4)",
+      "notification_number": "GST-Notif-02/2026-CT",
+      "section": "Rule 36(4), CGST Rules 2017",
+      "value": 5,
+      "unit": "PERCENT",
+      "description": "Input Tax Credit on invoices not reflected in GSTR-2B shall be restricted to five percent of eligible credit available in GSTR-2B for the relevant period.",
+      "effective_date": "2026-04-01",
+      "quote_span": "restricted to five percent of the eligible input tax credit available in GSTR-2B",
+      "page": 7,
+      "applies_to": ["GST_REGISTERED"],
+      "state": "ALL"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "schema_version": "1.0",
+  "description": "Pointer to the currently active Rule Pack. Update this file to switch active rules. The value must be the SHA-256 of a pack file stored in this directory.",
+  "active_pack_id": "builtin-v1",
+  "note": "builtin-v1 refers to the deterministic rule engine in services/knowledge/rule_engine/. A content-addressed pack file will be created here when rulepacks are formalized."
+}
