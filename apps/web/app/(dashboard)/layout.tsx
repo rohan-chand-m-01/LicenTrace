@@ -18,6 +18,7 @@ import {
   Search,
   Zap,
   Calculator,
+  Building2,
 } from "lucide-react";
 import { useApiAuth } from "@/lib/use-api-auth";
 import { cn } from "@/lib/utils";
@@ -25,7 +26,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useWebSocket } from "@/hooks/useWebSocket";
 import { useSSE } from "@/hooks/useSSE";
 import { API_ROOT, createApiClient, WS_URL } from "@/lib/api-client";
-import { WorkspacePreview } from "@/components/compliance/WorkspacePreview";
+import { LiveWorkspaceContext } from "@/lib/workspace-mode";
 import { RetriggerBanner } from "@/components/compliance/RetriggerBanner";
 import { CommandPalette } from "@/components/compliance/CommandPalette";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -55,6 +56,12 @@ const NAV: NavItem[] = [
   { href: "/admin", label: "Settings & Admin", Icon: Settings, section: "settings" },
 ];
 
+const SAMPLE_NAV: NavItem[] = [
+  { href: "/dashboard", label: "Dashboard", Icon: Home, section: "overview" },
+  { href: "/dashboard#businesses", label: "Businesses", Icon: Building2, section: "overview" },
+  { href: "/dashboard#obligations", label: "Obligations", Icon: FileText, section: "overview" },
+];
+
 const SECTIONS: Record<string, string> = {
   overview: "Overview",
   compliance: "Compliance",
@@ -62,7 +69,7 @@ const SECTIONS: Record<string, string> = {
   settings: "Settings",
 };
 
-function ConnectionStatusIndicator({ connected }: { connected: boolean }) {
+function ConnectionStatusIndicator({ connected, live }: { connected: boolean; live: boolean }) {
   return (
     <div className="flex items-center gap-2 text-[13px]">
       <span
@@ -74,65 +81,51 @@ function ConnectionStatusIndicator({ connected }: { connected: boolean }) {
         )}
       />
       <span className={connected ? "text-emerald-600 font-medium" : "text-[#425466]"}>
-        {connected ? "Connected" : "Reconnecting"}
+        {live ? (connected ? "Live updates" : "Reconnecting") : "Sample data"}
       </span>
     </div>
   );
 }
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  // Hosted visitors choose whether to contact a service on their own computer.
-  const [connected, setConnected] = useState(Boolean(process.env.NEXT_PUBLIC_API_URL));
-  const [connecting, setConnecting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname)) {
-      setConnected(true);
-    }
-  }, []);
-
-  async function connectLocal() {
-    setConnecting(true);
-    setError(null);
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 8000);
-    try {
-      const response = await fetch(`${API_ROOT}/v1/health`, {
-        cache: "no-store",
-        redirect: "error",
-        signal: controller.signal,
-      });
-      if (!response.ok || (await response.json()).status !== "ok") throw new Error();
-      setConnected(true);
-    } catch {
-      setError("Could not reach LicenTrace. Check that the API is running, this site is allowed in WEB_ORIGINS and your browser permits local network access.");
-    } finally {
-      clearTimeout(timer);
-      setConnecting(false);
-    }
-  }
-
-  return connected ? (
-    <ConnectedDashboard>{children}</ConnectedDashboard>
-  ) : (
-    <WorkspacePreview onConnect={connectLocal} connecting={connecting} error={error} />
-  );
-}
-
-function ConnectedDashboard({ children }: { children: React.ReactNode }) {
+  const [live, setLive] = useState(false);
   const { toast } = useToast();
   const { getToken } = useApiAuth();
   const pathname = usePathname();
   const router = useRouter();
   const api = useMemo(() => createApiClient({ getToken }), [getToken]);
-  const ws = useWebSocket({ url: WS_URL });
-  const sse = useSSE({ url: `${API_ROOT}/v1/events` });
+  const ws = useWebSocket({ url: WS_URL, enabled: live });
+  const sse = useSSE({ url: `${API_ROOT}/v1/events`, enabled: live });
+
+  useEffect(() => {
+    const isLocal = ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
+    if (!isLocal && !process.env.NEXT_PUBLIC_API_URL) return;
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    fetch(`${API_ROOT}/v1/health`, {
+      cache: "no-store",
+      redirect: "error",
+      signal: controller.signal,
+    }).then(async (response) => {
+      if (response.ok && (await response.json()).status === "ok" && !controller.signal.aborted) {
+        setLive(true);
+      }
+    }).catch(() => {
+      // The dashboard already shows the sample data while the API is unavailable.
+    }).finally(() => clearTimeout(timer));
+
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, []);
 
   const [badges, setBadges] = useState<{ alerts: number; hitl: number }>({ alerts: 0, hitl: 0 });
   const [lastToastEvent, setLastToastEvent] = useState<string | null>(null);
   // Load navigation counts.
   useEffect(() => {
+    if (!live) return;
     const load = async () => {
       try {
         const st = await api.get<{ total_alerts: number; hitl_pending: number }>("/admin/stats");
@@ -145,7 +138,7 @@ function ConnectedDashboard({ children }: { children: React.ReactNode }) {
     // Refresh every 60s
     const interval = setInterval(load, 60000);
     return () => clearInterval(interval);
-  }, [api]);
+  }, [api, live]);
 
   // WebSocket event toast
   useEffect(() => {
@@ -186,20 +179,21 @@ function ConnectedDashboard({ children }: { children: React.ReactNode }) {
       : null;
 
   // Group nav items by section
+  const nav = live ? NAV : SAMPLE_NAV;
   const groupedNav = Object.keys(SECTIONS).map((section) => ({
     label: SECTIONS[section],
-    items: NAV.filter((n) => n.section === section),
-  }));
+    items: nav.filter((n) => n.section === section),
+  })).filter(({ items }) => items.length > 0);
 
   return (
     <div className="relative min-h-screen bg-[#F6F9FC] text-[#0A2540]">
       <RetriggerBanner event={bannerEvent} />
-      <CommandPalette
+      {live && <CommandPalette
         onRunComplianceCheck={() => router.push("/check")}
-      />
+      />}
       <div className="flex">
         {/* ─── Sidebar ─── */}
-        <aside className="fixed inset-y-0 left-0 z-30 w-[260px] border-r border-black/[0.06] bg-white flex flex-col">
+        <aside className="fixed inset-y-0 left-0 z-30 hidden w-[240px] flex-col border-r border-black/[0.06] bg-white lg:flex">
           {/* Logo */}
           <div className="px-5 py-5">
             <Link href="/" aria-label="LicenTrace home" className="flex items-center">
@@ -218,7 +212,7 @@ function ConnectedDashboard({ children }: { children: React.ReactNode }) {
                 </div>
                 <div className="space-y-0.5">
                   {items.map(({ href, label: itemLabel, Icon, badgeKey }) => {
-                    const isActive = pathname === href || (href !== "/" && pathname.startsWith(href));
+                    const isActive = pathname === href || pathname.startsWith(`${href}/`);
                     return (
                       <Link
                         key={href}
@@ -258,27 +252,27 @@ function ConnectedDashboard({ children }: { children: React.ReactNode }) {
           {/* Bottom status bar */}
           <div className="border-t border-black/[0.04] px-5 py-3">
             <div className="flex items-center justify-between">
-              <ConnectionStatusIndicator connected={ws.isConnected || sse.isConnected} />
+              <ConnectionStatusIndicator connected={ws.isConnected || sse.isConnected} live={live} />
             </div>
           </div>
         </aside>
 
         {/* ─── Main ─── */}
-        <div className="relative z-10 ml-[260px] flex min-h-screen w-[calc(100%-260px)] flex-col">
+        <div className="relative z-10 flex min-h-screen min-w-0 flex-1 flex-col lg:ml-[240px]">
           {/* Top header bar */}
           <header className="sticky top-0 z-20 border-b border-black/[0.04] bg-white/80 backdrop-blur-xl">
-            <div className="flex items-center justify-between px-6 py-3">
+            <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
               <div className="flex items-center gap-4">
                 {/* Breadcrumb-style path */}
                 <div className="flex items-center gap-1.5 text-[13px]">
-                  <BrandLogo className="w-[96px]" />
+                  <Link href="/" aria-label="LicenTrace home"><BrandLogo className="w-[96px]" /></Link>
                   <ChevronRight className="h-3 w-3 text-[#425466]" />
                   <span className="text-[#0A2540] font-medium capitalize">
                     {pathname.replace("/", "").replace(/-/g, " ") || "Dashboard"}
                   </span>
                 </div>
               </div>
-              <div className="flex items-center gap-3">
+              {live ? <div className="flex items-center gap-3">
                 {/* Search */}
                 <div className="relative hidden md:flex items-center">
                   <Search className="absolute left-3 h-3.5 w-3.5 text-[#425466]" />
@@ -318,12 +312,37 @@ function ConnectedDashboard({ children }: { children: React.ReactNode }) {
                   </span>
                 </div>
 
-              </div>
+              </div> : (
+                <span className="whitespace-nowrap rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700">
+                  Sample data
+                </span>
+              )}
             </div>
-
+            <nav aria-label="Workspace navigation" className="flex gap-1 overflow-x-auto border-t border-slate-100 px-3 py-2 lg:hidden">
+              {nav.map(({ href, label, Icon }) => (
+                <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}
+                  className={cn("flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm",
+                    pathname === href ? "bg-indigo-50 font-medium text-indigo-700" : "text-[#425466]")}>
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                  {label}
+                </Link>
+              ))}
+            </nav>
           </header>
 
-          <main className="flex-1 overflow-y-auto p-6">{children}</main>
+          <main className="flex-1 px-4 py-5 sm:p-6">
+            <LiveWorkspaceContext.Provider value={live}>
+              {live || pathname === "/dashboard" ? children : (
+                <div className="rounded-2xl border border-slate-200 bg-white p-6">
+                  <h1 className="text-xl font-semibold">This page uses your local workspace</h1>
+                  <p className="mt-2 text-sm text-[#425466]">Open the dashboard to explore the sample businesses and obligations.</p>
+                  <Link className="mt-4 inline-flex font-medium text-indigo-700 hover:underline" href="/dashboard">
+                    Back to dashboard
+                  </Link>
+                </div>
+              )}
+            </LiveWorkspaceContext.Provider>
+          </main>
 
           {/* Persistent footer disclaimer */}
           <footer className="border-t border-black/[0.04] bg-white/60 px-6 py-2.5">

@@ -152,7 +152,7 @@ LicenTrace supports privacy workflows related to India's Digital Personal Data P
 
 ## Quick start
 
-The [hosted dashboard](https://licentrace01.vercel.app/dashboard) includes a read-only preview with fictional businesses. The full workspace uses the FastAPI service and database on your computer.
+Select **Login** on the [hosted site](https://licentrace01.vercel.app) to open the dashboard. The hosted dashboard shows fictional businesses and read-only obligation filters. The full workspace uses the FastAPI service and database on your computer.
 
 ### Requirements
 
@@ -188,7 +188,7 @@ npm run dev
 
 Open [the local dashboard](http://localhost:3000/dashboard). The API automatically loads sample businesses into an empty database. Check [API health](http://localhost:8001/v1/health) if the dashboard cannot connect.
 
-To use the hosted dashboard with your local API, add `https://licentrace01.vercel.app` to the `WEB_ORIGINS` JSON array in `.env`. Run `docker compose up -d api` to apply the change, then select **Connect local API** on the hosted dashboard. Your browser may prompt for permission to connect to local services. Only add origins you trust with your local workspace.
+The local dashboard connects to FastAPI automatically when the API is running. If it shows sample data after you start the API, refresh the dashboard.
 
 ### Generate synthetic fixtures
 

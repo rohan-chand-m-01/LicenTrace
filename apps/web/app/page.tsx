@@ -2,16 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useApiAuth } from "@/lib/use-api-auth";
-import { useRouter } from "next/navigation";
 import {
   ChevronRight,
   ArrowRight,
+  Radar,
+  GitBranch,
+  ClipboardCheck,
 } from "lucide-react";
 import { GridPulse } from "@/components/ui/grid-pulse";
 import LogoCloud from "@/components/ui/logo-cloud-15";
-import { AnimatedTestimonials } from "@/components/ui/animated-testimonials";
-import { testimonials } from "@/components/testimonials";
 import { MetricCard } from "@/components/ui/metric-card";
 import { BrandLogo } from "@/components/BrandLogo";
 
@@ -20,7 +19,28 @@ const TYPEWRITER_PHRASES = [
   "dual verification engines.",
   "continuous regulatory tracking.",
   "cryptographic CAAL audit trails.",
-  "zero missed deadlines.",
+  "obligation and deadline tracking.",
+];
+
+const WORKFLOW = [
+  {
+    title: "Track regulatory changes",
+    description: "Follow updates from configured regulatory sources and see what changed.",
+    icon: Radar,
+    color: "bg-indigo-50 text-indigo-700",
+  },
+  {
+    title: "See affected obligations",
+    description: "Use the obligation graph to trace which businesses and filings a change may affect.",
+    icon: GitBranch,
+    color: "bg-sky-50 text-sky-700",
+  },
+  {
+    title: "Review the evidence",
+    description: "Inspect the applicable rules and citations, then approve or reject the draft assessment.",
+    icon: ClipboardCheck,
+    color: "bg-emerald-50 text-emerald-700",
+  },
 ];
 
 // ─── Animated mesh gradient canvas ───────────────────────────────────
@@ -156,12 +176,6 @@ function TypewriterHeading() {
 
 // ─── Main Landing Page ───────────────────────────────────────────────
 export default function LandingPage() {
-  const { isSignedIn } = useApiAuth();
-  const router = useRouter();
-  useEffect(() => {
-    if (isSignedIn) router.replace("/compliance-feed");
-  }, [isSignedIn, router]);
-
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-[#F6F9FC] text-[#0A2540] selection:bg-[#635BFF]/20">
       {/* ── Animated mesh gradient background ──────────── */}
@@ -179,7 +193,7 @@ export default function LandingPage() {
             </Link>
             {/* Nav Links */}
             <div className="hidden md:flex items-center gap-6">
-              {Object.entries({ Features: "#features", Stories: "#testimonials", Developers: "#developers" }).map(([item, href]) => (
+              {Object.entries({ Features: "#features", Workflow: "#workflow", Developers: "#developers" }).map(([item, href]) => (
                 <a key={item} href={href} className="text-[15px] font-medium text-[#425466] hover:text-[#0A2540] transition-colors">
                   {item}
                 </a>
@@ -187,16 +201,11 @@ export default function LandingPage() {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            {process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && (
-              <Link href="/sign-in" className="hidden sm:block px-4 py-2 text-[15px] font-medium text-[#425466]">
-                Sign in
-              </Link>
-            )}
             <Link
-              href="/dashboard"
+              href={process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ? "/sign-in" : "/dashboard"}
               className="stripe-btn-primary inline-flex items-center gap-1.5 text-[14px] px-3 sm:px-5 py-2.5"
             >
-              Dashboard
+              Login
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -282,22 +291,28 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── Testimonials Section ─────────────────────── */}
-      <section id="testimonials" className="relative z-10 py-16 px-6 max-w-7xl mx-auto">
-        <div className="text-center mb-6">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#635BFF]/15 bg-[#635BFF]/[0.04] text-[13px] font-medium text-[#635BFF] mb-3">
-            Customer Stories
+      <section id="workflow" className="relative z-10 scroll-mt-20 border-t border-slate-200/70 bg-[#F6F9FC] px-6 py-16 sm:py-24">
+        <div className="mx-auto max-w-7xl">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="text-3xl font-bold leading-tight tracking-tight text-[#0A2540] sm:text-5xl">
+              From regulatory change to review
+            </h2>
+            <p className="mt-4 text-base leading-relaxed text-[#425466] sm:text-lg">
+              See how a source update becomes a draft assessment your team can review.
+            </p>
           </div>
-          <h2 className="text-3xl md:text-5xl font-bold text-[#0A2540] dark:text-white tracking-tight leading-tight">
-            Trusted by fast-growing businesses & <br />
-            <span className="text-gradient-primary">compliance leaders</span>
-          </h2>
-          <p className="mt-4 text-base md:text-lg text-[#425466] dark:text-neutral-300 max-w-2xl mx-auto leading-relaxed">
-            See how forward-thinking finance, legal, and operational teams automate regulatory compliance with LicenTrace.
-          </p>
+          <ol className="mt-10 grid gap-4 sm:mt-12 md:grid-cols-3">
+            {WORKFLOW.map(({ title, description, icon: Icon, color }) => (
+              <li key={title} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                <span className={`inline-flex rounded-xl p-3 ${color}`}>
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <h3 className="mt-5 text-lg font-semibold text-[#0A2540]">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-[#425466]">{description}</p>
+              </li>
+            ))}
+          </ol>
         </div>
-
-        <AnimatedTestimonials testimonials={testimonials} autoplay={true} />
       </section>
 
       {/* ── Dark Section (Stripe-style contrast) ──────── */}
