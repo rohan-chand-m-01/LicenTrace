@@ -1,7 +1,7 @@
 "use client";
 
 import { useApiAuth } from "@/lib/use-api-auth";
-import { createApiClient } from "@/lib/api-client";
+import { API_ROOT, createApiClient } from "@/lib/api-client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -23,8 +23,6 @@ type CheckResult = {
   confidence?: number;
   disclaimer?: string;
 };
-
-const API_ROOT = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8001";
 
 export default function CheckPage() {
   const { getToken } = useApiAuth();

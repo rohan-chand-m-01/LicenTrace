@@ -176,9 +176,16 @@ class LLMProvider(ABC):
             "Do not include any explanation, markdown, or extra text."
         )
         feedback = ""
+        request_timeout = kwargs.get("request_timeout")
         for attempt in range(max_retries):
             full_prompt = base_prompt + (f"\n\nPrevious attempt failed: {feedback}" if feedback else "")
-            result = self.generate(full_prompt, system=system, temperature=0.05, max_tokens=2048)
+            result = self.generate(
+                full_prompt,
+                system=system,
+                temperature=0.05,
+                max_tokens=2048,
+                request_timeout=request_timeout,
+            )
             try:
                 parsed = _extract_json(result.text)
                 _validate_against_schema(parsed, schema)
@@ -291,7 +298,14 @@ class OllamaProvider(LLMProvider):
         }
         if system:
             payload["system"] = system
-        with httpx.Client(timeout=self._timeout) as client:
+        # Gemma 4 defaults to a thinking trace, which can consume a short
+        # response budget before producing user-facing text. Ollama exposes
+        # this as a top-level `think` request field (not an options entry).
+        think = kwargs.get("think")
+        if think is not None:
+            payload["think"] = think
+        request_timeout = kwargs.get("request_timeout") or self._timeout
+        with httpx.Client(timeout=request_timeout) as client:
             resp = client.post(f"{self._base_url}/api/generate", json=payload)
             resp.raise_for_status()
         data = resp.json()

@@ -1,0 +1,180 @@
+{
+  "selected_model": "hist_gradient_boosting",
+  "dataset": {
+    "path": "data\\samples\\dual_rail_compliance_synthetic.csv",
+    "rows": 3000,
+    "features": [
+      "query_type",
+      "domain",
+      "state",
+      "business_type",
+      "annual_turnover",
+      "employee_count",
+      "basic_salary",
+      "gross_salary",
+      "payment_amount",
+      "taxable_value",
+      "gst_rate",
+      "claimed_tax",
+      "days_late",
+      "is_individual",
+      "has_pan",
+      "has_irn",
+      "reverse_charge",
+      "blocked_credit",
+      "gst_registered",
+      "pf_registered",
+      "esi_registered"
+    ],
+    "class_distribution": {
+      "compliant": 1151,
+      "non_compliant": 898,
+      "action_required": 744,
+      "needs_review": 207
+    },
+    "missing_values_per_col": {
+      "business_type": 80,
+      "gst_rate": 97,
+      "claimed_tax": 87,
+      "days_late": 85
+    },
+    "split": {
+      "train_rows": 2100,
+      "val_rows": 450,
+      "test_rows": 450
+    }
+  },
+  "query_classifier": {
+    "algorithm": "TfidfVectorizer + LogisticRegression(L2, C=1.0, balanced)",
+    "train_accuracy": 1.0,
+    "test_accuracy": 1.0,
+    "test_f1_macro": 1.0
+  },
+  "final_test_metrics": {
+    "train_accuracy": 0.9829,
+    "test_accuracy": 0.9356,
+    "train_f1_macro": 0.9787,
+    "test_f1_macro": 0.896,
+    "train_test_f1_gap": 0.0827,
+    "test_log_loss": 0.2642,
+    "early_stopping_n_iter": 149,
+    "classes": [
+      "action_required",
+      "compliant",
+      "needs_review",
+      "non_compliant"
+    ],
+    "confusion_matrix": [
+      [
+        102,
+        7,
+        1,
+        2
+      ],
+      [
+        1,
+        166,
+        4,
+        1
+      ],
+      [
+        0,
+        6,
+        22,
+        3
+      ],
+      [
+        1,
+        1,
+        2,
+        131
+      ]
+    ],
+    "classification_report": {
+      "action_required": {
+        "precision": 0.9807692307692307,
+        "recall": 0.9107142857142857,
+        "f1-score": 0.9444444444444444,
+        "support": 112.0
+      },
+      "compliant": {
+        "precision": 0.9222222222222223,
+        "recall": 0.9651162790697675,
+        "f1-score": 0.9431818181818182,
+        "support": 172.0
+      },
+      "needs_review": {
+        "precision": 0.7586206896551724,
+        "recall": 0.7096774193548387,
+        "f1-score": 0.7333333333333333,
+        "support": 31.0
+      },
+      "non_compliant": {
+        "precision": 0.9562043795620438,
+        "recall": 0.9703703703703703,
+        "f1-score": 0.9632352941176471,
+        "support": 135.0
+      },
+      "accuracy": 0.9355555555555556,
+      "macro avg": {
+        "precision": 0.9044541305521672,
+        "recall": 0.8889695886273156,
+        "f1-score": 0.8960487225193108,
+        "support": 450.0
+      },
+      "weighted avg": {
+        "precision": 0.9357182415301385,
+        "recall": 0.9355555555555556,
+        "f1-score": 0.935055885653925,
+        "support": 450.0
+      }
+    }
+  },
+  "benchmark_5fold_cv": {
+    "dummy_majority": {
+      "cv_train_f1_macro_mean": 0.1387,
+      "cv_val_f1_macro_mean": 0.1387,
+      "cv_val_f1_macro_std": 0.0002,
+      "cv_val_accuracy_mean": 0.3838,
+      "holdout_val_accuracy": 0.3844,
+      "holdout_val_f1_macro": 0.1388,
+      "train_val_f1_gap": -0.0002
+    },
+    "logistic_regression_l2": {
+      "cv_train_f1_macro_mean": 0.692,
+      "cv_val_f1_macro_mean": 0.6604,
+      "cv_val_f1_macro_std": 0.0138,
+      "cv_val_accuracy_mean": 0.7186,
+      "holdout_val_accuracy": 0.6956,
+      "holdout_val_f1_macro": 0.6402,
+      "train_val_f1_gap": 0.0519
+    },
+    "decision_tree_unpruned": {
+      "cv_train_f1_macro_mean": 1.0,
+      "cv_val_f1_macro_mean": 0.8737,
+      "cv_val_f1_macro_std": 0.0241,
+      "cv_val_accuracy_mean": 0.9119,
+      "holdout_val_accuracy": 0.9178,
+      "holdout_val_f1_macro": 0.8769,
+      "train_val_f1_gap": 0.1231
+    },
+    "random_forest_regularized": {
+      "cv_train_f1_macro_mean": 0.9069,
+      "cv_val_f1_macro_mean": 0.807,
+      "cv_val_f1_macro_std": 0.0307,
+      "cv_val_accuracy_mean": 0.849,
+      "holdout_val_accuracy": 0.8667,
+      "holdout_val_f1_macro": 0.8323,
+      "train_val_f1_gap": 0.0808
+    },
+    "hist_gradient_boosting": {
+      "cv_train_f1_macro_mean": 0.9735,
+      "cv_val_f1_macro_mean": 0.9059,
+      "cv_val_f1_macro_std": 0.0215,
+      "cv_val_accuracy_mean": 0.9371,
+      "holdout_val_accuracy": 0.9289,
+      "holdout_val_f1_macro": 0.9079,
+      "train_val_f1_gap": 0.0709
+    }
+  }
+}

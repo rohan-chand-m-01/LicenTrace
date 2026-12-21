@@ -3,7 +3,7 @@
 
 import { useApiAuth } from "@/lib/use-api-auth";
 import { useEffect, useMemo, useState } from "react";
-import { createApiClient } from "@/lib/api-client";
+import { createApiClient, WS_URL } from "@/lib/api-client";
 import { useWebSocket } from "@/hooks/useWebSocket";
 import { useAuditTrail } from "@/hooks/useAuditTrail";
 import { useComplianceAlerts } from "@/hooks/useComplianceAlerts";
@@ -52,7 +52,7 @@ function getAgentColor(name: string): string {
 export default function DashboardPage() {
   const { getToken } = useApiAuth();
   const api = useMemo(() => createApiClient({ getToken }), [getToken]);
-  const ws = useWebSocket({ url: process.env.NEXT_PUBLIC_WS_URL || "ws://localhost:8001/ws/retrigger" });
+  const ws = useWebSocket({ url: WS_URL });
 
   const [businesses, setBusinesses] = useState<BusinessRow[] | null>(null);
   const [stats, setStats] = useState<{

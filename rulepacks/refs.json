@@ -1,0 +1,142 @@
+{
+  "gst_einvoice": {
+    "active": "bbc189f174e5e0ebf6bc16c35b73b2f39f564ca671c71c1d188bed9cbac6178b",
+    "versions": [
+      {
+        "content_id": "bbc189f174e5e0ebf6bc16c35b73b2f39f564ca671c71c1d188bed9cbac6178b",
+        "domain": "gst",
+        "effective_date": "2020-10-01",
+        "published_at": "2026-12-02T04:10:22.684249+00:00",
+        "published_by": "seed_script",
+        "title": "GST E-Invoice Pack",
+        "version": "1.0.0"
+      }
+    ]
+  },
+  "gst_itc": {
+    "active": "0e310469f5fa898b689f6efa44771f997df63ed60814c81077f55246f7096eca",
+    "versions": [
+      {
+        "content_id": "0e310469f5fa898b689f6efa44771f997df63ed60814c81077f55246f7096eca",
+        "domain": "gst",
+        "effective_date": "2026-01-01",
+        "published_at": "2026-12-02T04:10:22.584776+00:00",
+        "published_by": "seed_script",
+        "title": "GST ITC & Late Fee Pack v1.2.0",
+        "version": "1.2.0"
+      }
+    ]
+  },
+  "gst_pos_split": {
+    "active": "234ef565461071ffc083c2832785c12fd5e71d9203d55cd80c714e0c1d55b931",
+    "versions": [
+      {
+        "content_id": "234ef565461071ffc083c2832785c12fd5e71d9203d55cd80c714e0c1d55b931",
+        "domain": "gst",
+        "effective_date": "2017-07-01",
+        "published_at": "2026-12-02T04:10:22.726745+00:00",
+        "published_by": "seed_script",
+        "title": "GST Place of Supply Split",
+        "version": "1.0.0"
+      }
+    ]
+  },
+  "gst_rcm": {
+    "active": "a588c85029d6ed59ca7f66174d71aabc13ffe46ca47078913f47d2a17031601d",
+    "versions": [
+      {
+        "content_id": "a588c85029d6ed59ca7f66174d71aabc13ffe46ca47078913f47d2a17031601d",
+        "domain": "gst",
+        "effective_date": "2017-07-01",
+        "published_at": "2026-12-02T04:10:22.635143+00:00",
+        "published_by": "seed_script",
+        "title": "GST Reverse Charge Mechanism",
+        "version": "1.0.0"
+      }
+    ]
+  },
+  "ka_professional_tax": {
+    "active": "55caff1e3f815eca139d1c7ec65ae2842a2b5f30d37d573309433d4264859718",
+    "versions": [
+      {
+        "content_id": "55caff1e3f815eca139d1c7ec65ae2842a2b5f30d37d573309433d4264859718",
+        "domain": "professional_tax",
+        "effective_date": "1976-01-01",
+        "published_at": "2026-12-02T04:10:23.000237+00:00",
+        "published_by": "seed_script",
+        "title": "Karnataka PT Pack",
+        "version": "1.0.0"
+      }
+    ]
+  },
+  "payroll_esic": {
+    "active": "d2ed695586a2eaac619e8b3a1c044f41460af81dce0aa90c5b68d45a0e8305e4",
+    "versions": [
+      {
+        "content_id": "d2ed695586a2eaac619e8b3a1c044f41460af81dce0aa90c5b68d45a0e8305e4",
+        "domain": "payroll_esic",
+        "effective_date": "2019-07-01",
+        "published_at": "2026-12-02T04:10:22.951909+00:00",
+        "published_by": "seed_script",
+        "title": "ESIC Contribution Rates Pack",
+        "version": "1.0.0"
+      }
+    ]
+  },
+  "payroll_pf": {
+    "active": "2a13a78e1c57b153515d408657b5ff165845336a2d41828498439653488375b2",
+    "versions": [
+      {
+        "content_id": "2a13a78e1c57b153515d408657b5ff165845336a2d41828498439653488375b2",
+        "domain": "payroll_pf",
+        "effective_date": "2014-09-01",
+        "published_at": "2026-12-02T04:10:22.900324+00:00",
+        "published_by": "seed_script",
+        "title": "PF Wage Ceiling & Contribution Pack",
+        "version": "1.0.0"
+      }
+    ]
+  },
+  "tds_194c": {
+    "active": "b25602bc48fcde4c2487a2cfd736a75da6963a63c08840b9264a376d92eb8758",
+    "versions": [
+      {
+        "content_id": "b25602bc48fcde4c2487a2cfd736a75da6963a63c08840b9264a376d92eb8758",
+        "domain": "income_tax_tds",
+        "effective_date": "2026-04-01",
+        "published_at": "2026-12-02T04:10:22.765163+00:00",
+        "published_by": "seed_script",
+        "title": "TDS Section 194C Pack",
+        "version": "1.0.0"
+      }
+    ]
+  },
+  "tds_194i": {
+    "active": "6b6f45cbabbb79f9d32acd5d11d48ea556df5005eae3b1d262cf92ca3f01639a",
+    "versions": [
+      {
+        "content_id": "6b6f45cbabbb79f9d32acd5d11d48ea556df5005eae3b1d262cf92ca3f01639a",
+        "domain": "income_tax_tds",
+        "effective_date": "2026-04-01",
+        "published_at": "2026-12-02T04:10:22.862770+00:00",
+        "published_by": "seed_script",
+        "title": "TDS Section 194I Pack",
+        "version": "1.0.0"
+      }
+    ]
+  },
+  "tds_194j": {
+    "active": "74795ff05e5b6c8f6c248c4cafbfd9b2492eba75c0fe3b7d23942c8d03559bb9",
+    "versions": [
+      {
+        "content_id": "74795ff05e5b6c8f6c248c4cafbfd9b2492eba75c0fe3b7d23942c8d03559bb9",
+        "domain": "income_tax_tds",
+        "effective_date": "2026-04-01",
+        "published_at": "2026-12-02T04:10:22.817860+00:00",
+        "published_by": "seed_script",
+        "title": "TDS Section 194J Pack",
+        "version": "1.0.0"
+      }
+    ]
+  }
+}

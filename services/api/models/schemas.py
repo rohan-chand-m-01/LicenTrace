@@ -195,9 +195,9 @@ class PayrollDues(BaseModel):
 
 
 class ChatMessage(BaseModel):
-    message: str
-    business_id: UUID
-    conversation_history: list[dict[str, Any]] = []
+    message: str = Field(min_length=1, max_length=4000)
+    business_id: UUID | None = None
+    conversation_history: list[dict[str, Any]] = Field(default_factory=list, max_length=8)
 
 
 class ChatResponse(BaseModel):

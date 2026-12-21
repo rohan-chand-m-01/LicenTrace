@@ -50,6 +50,53 @@ class DRCAComparator:
     # ------------------------------------------------------------------
 
     def compare_rails(self, rail_a_result: dict, rail_b_result: dict) -> dict:
+        if rail_b_result.get("is_ml_model"):
+            a_text = str(rail_a_result.get("response", "")).lower()
+            a_conf = float(rail_a_result.get("confidence", 0.6))
+            b_class = str(rail_b_result.get("predicted_class") or rail_b_result.get("result", "")).lower()
+            b_conf = float(rail_b_result.get("confidence", 0.5))
+
+            # Check semantic alignment between Rail A (LLM) and Rail B (ML predictor)
+            low_confidence = b_conf < 0.70 or b_class == "needs_review"
+            a_flags_issue = any(
+                tok in a_text
+                for tok in ("non-compliant", "non compliant", "mismatch", "overdue", "late fee", "missing", "penalty", "required", "mandatory")
+            )
+            b_flags_issue = b_class in {"non_compliant", "action_required"}
+            b_says_compliant = b_class == "compliant"
+
+            semantic_conflict = (b_says_compliant and a_flags_issue) or (
+                b_flags_issue and ("compliant" in a_text and "non-compliant" not in a_text and "not compliant" not in a_text)
+            )
+            agreement = (not low_confidence) and (not semantic_conflict)
+
+            combined_conf = round((a_conf + b_conf) / 2.0, 3)
+            if agreement:
+                return {
+                    "consensus": True,
+                    "final_response": rail_a_result.get("response"),
+                    "confidence_score": combined_conf,
+                    "rail_agreement": True,
+                    "divergence_reason": "",
+                    "hitl_required": False,
+                    "rail_b_prediction": b_class,
+                    "rail_b_confidence": b_conf,
+                }
+            reason = (
+                f"ML Rail B predicted '{b_class}' (confidence={b_conf:.3f}) "
+                f"which requires human verification against Rail A."
+            )
+            return {
+                "consensus": False,
+                "final_response": rail_a_result.get("response"),
+                "confidence_score": round(min(combined_conf, 0.55), 3),
+                "rail_agreement": False,
+                "divergence_reason": reason,
+                "hitl_required": True,
+                "rail_b_prediction": b_class,
+                "rail_b_confidence": b_conf,
+            }
+
         if rail_b_result.get("is_deterministic"):
             a_text = str(rail_a_result.get("response", "")).lower()
             b_text = str(rail_b_result.get("result", "")).lower()

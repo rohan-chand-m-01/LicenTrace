@@ -2,7 +2,7 @@
 
 <h1 align="center">LicenTrace</h1>
 
-<p align="center"><strong>The "Hugging Face" for Indian Regulatory AI 🇮🇳</strong></p>
+<p align="center"><strong>The "Hugging Face" for Indian Regulatory AI 🇮🇳 ( IMP : DPDP )</strong></p>
 
 <p align="center">
   <a href="https://github.com/VenkateshReddy007/LicenTrace/actions/workflows/ci.yml"><img src="https://github.com/VenkateshReddy007/LicenTrace/actions/workflows/ci.yml/badge.svg" alt="Build status" /></a>
@@ -146,12 +146,18 @@ Grand View Research estimates India's tax management software market at USD 618.
 7. Audit records are designed for append only review.
 8. Every user must verify outcomes with a qualified professional. Not tax advice. Verify with a Chartered Accountant.
 
+### DPDP workflows with local Gemma
+
+LicenTrace supports privacy workflows related to India's Digital Personal Data Protection Act. Gemma 4 through Ollama can help the assistant explain supplied privacy source material locally; responses remain drafts and require a reviewed, cited Rule Pack for legal conclusions. The DPDP services provide deterministic personal data redaction, encrypted token storage, consent recording, and a simulated breach workflow that produces a draft notification template. Gemma does not itself resolve legal compliance, determine statutory deadlines, or replace qualified legal review. Business data is not sent to a remote model unless an operator explicitly enables a permitted fallback.
+
 ## Quick start
+
+The [hosted dashboard](https://licentrace01.vercel.app/dashboard) includes a read-only preview with fictional businesses. The full workspace uses the FastAPI service and database on your computer.
 
 ### Requirements
 
 1. Python 3.11 or newer.
-2. Node.js 18 or newer.
+2. Node.js 24 for the web application.
 3. Docker Desktop with Docker Compose.
 4. Ollama for local Gemma 4 assistance.
 
@@ -169,18 +175,20 @@ Review `.env` and set local service URLs or credentials only when required. Keep
 Start PostgreSQL, Redis, and the API from the repository root:
 
 ```powershell
-make dev
+docker compose up -d --build api
 ```
 
 In a second terminal, start the web application:
 
 ```powershell
 cd apps/web
-npm install
+npm ci --legacy-peer-deps
 npm run dev
 ```
 
-Open `http://localhost:3000`. Seed local rule packs and sample businesses with `make seed`. Run `make doctor` to inspect the local setup.
+Open [the local dashboard](http://localhost:3000/dashboard). The API automatically loads sample businesses into an empty database. Check [API health](http://localhost:8001/v1/health) if the dashboard cannot connect.
+
+To use the hosted dashboard with your local API, add `https://licentrace01.vercel.app` to the `WEB_ORIGINS` JSON array in `.env`. Run `docker compose up -d api` to apply the change, then select **Connect local API** on the hosted dashboard. Your browser may prompt for permission to connect to local services. Only add origins you trust with your local workspace.
 
 ### Generate synthetic fixtures
 

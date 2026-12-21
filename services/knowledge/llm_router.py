@@ -254,6 +254,7 @@ class LLMRouter:
         max_tokens: int = 1024,
         business_id: str | None = None,
         skip_cache: bool = False,
+        think: bool | None = None,
     ) -> GenerateResult:
         """
         Route a generation request through the provider hierarchy.
@@ -282,6 +283,7 @@ class LLMRouter:
             temperature=temperature,
             max_tokens=max_tokens,
             business_id=business_id,
+            think=think,
         )
 
         # Store in cache
@@ -298,10 +300,15 @@ class LLMRouter:
         data_class: DataClass = DataClass.UNKNOWN,
         task: str = "",
         max_retries: int = 3,
+        request_timeout: float | None = None,
     ) -> dict:
         provider = self._select_provider(data_class, task=task)
         return provider.generate_structured(
-            prompt, schema, system=system, max_retries=max_retries
+            prompt,
+            schema,
+            system=system,
+            max_retries=max_retries,
+            request_timeout=request_timeout,
         )
 
     # ------------------------------------------------------------------
@@ -317,12 +324,13 @@ class LLMRouter:
         temperature: float,
         max_tokens: int,
         business_id: str | None,
+        think: bool | None = None,
     ) -> GenerateResult:
         mode = self._routing_mode
 
         # FORCED LOCAL
         if mode == RoutingMode.LOCAL:
-            return self._call_local(prompt, system, temperature, max_tokens)
+            return self._call_local(prompt, system, temperature, max_tokens, think)
 
         # FORCED FALLBACK
         if mode == RoutingMode.FALLBACK:
@@ -333,7 +341,7 @@ class LLMRouter:
         # AUTO — try local first
         if self._cb.allow_request():
             try:
-                result = self._call_local(prompt, system, temperature, max_tokens)
+                result = self._call_local(prompt, system, temperature, max_tokens, think)
                 self._cb.record_success()
                 return result
             except Exception as exc:
@@ -353,10 +361,13 @@ class LLMRouter:
         )
 
     def _call_local(
-        self, prompt: str, system: str, temperature: float, max_tokens: int
+        self, prompt: str, system: str, temperature: float, max_tokens: int,
+        think: bool | None = None,
     ) -> GenerateResult:
+        options = {} if think is None else {"think": think}
         return self._local.generate(
-            prompt, system=system, temperature=temperature, max_tokens=max_tokens
+            prompt, system=system, temperature=temperature, max_tokens=max_tokens,
+            **options,
         )
 
     def _call_fallback(

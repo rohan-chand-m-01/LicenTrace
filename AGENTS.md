@@ -12,7 +12,7 @@
 | **Evidence-first** | The LLM proposes; the deterministic validator decides. Rates, thresholds, section numbers, and due dates **must** come from official sources with explicit citations — never hallucinated by the model. |
 | **Local-first privacy** | Business documents and payroll data stay on the user's machine by default. Nothing is sent to an external API unless the operator explicitly enables the cloud fallback. |
 | **Immutable Rule Packs** | Every versioned set of compliance rules is a content-addressed artifact stored under `rulepacks/`. Rule Packs are append-only; old packs are never deleted. |
-| **Offline-first** | Core compliance evaluation (`Rail B` deterministic engine) runs fully offline. LLM assistance (Rail A) degrades gracefully when no model is reachable. |
+| **Offline-first** | Core compliance evaluation (`Rail B` local ML model) runs fully offline. LLM assistance (Rail A) degrades gracefully when no model is reachable. |
 | **Local Gemma 4 is primary** | Gemma 4 via Ollama / llama.cpp is the default LLM provider. Gemini API (`gemini_client.py`) and OpenRouter are opt-in fallbacks only. Business documents are **never** sent to a remote API by default. |
 | **No secrets in repo** | All keys and URLs live in `.env` (git-ignored). Defaults in `.env.example` must be non-functional placeholders. |
 | **Human in the loop by default** | Every autonomous decision starts as a draft and requires HITL approval before taking effect. The UI always shows: _"Not tax advice. Verify with a Chartered Accountant."_ |
@@ -21,7 +21,7 @@
 
 ## The 4 Real-World Accuracy Rules
 
-1. **Model never supplies legal values.** Threshold amounts, tax rates, due dates, and section references must be fetched from official sources (Rule Packs, regulation corpus) with citations. The LLM may summarise, but must never invent numeric values.
+1. **Dual-Rail ML + Rule-Pack grounding.** Threshold amounts, tax rates, due dates, and section references in Rule Packs come from official sources with citations; in DRCA (`services/agents/drca/rail_b.py`), Rail B uses the locally trained `HistGradientBoostingClassifier` ML pipeline (`models/rail_b_ml_model.joblib`) trained on synthetic compliance data (`data/samples/dual_rail_compliance_synthetic.csv`) to assess compliance status and route low-confidence/conflicting cases to HITL review.
 
 2. **Everything starts as a draft.** All AI-generated compliance assessments enter the HITL queue (`services/agents/hitl/`) with status `pending_review`. The UI persists the disclaimer: _"Not tax advice. Verify with a Chartered Accountant."_
 
@@ -103,7 +103,7 @@ LicenTrace/ (repo root)
 │   │   └── plain_language.py   →  Human-friendly change cards
 │   ├── drca/                   →  Dual-Rail Compliance Assessor
 │   │   ├── rail_a.py           →  LLM + RAG + KG reasoning (Rail A)
-│   │   ├── rail_b.py           →  Deterministic rule engine (Rail B)
+│   │   ├── rail_b.py           →  ML compliance predictor (Rail B, HistGradientBoosting)
 │   │   └── comparator.py       →  Rail diff, HITL escalation, CAAL write
 │   ├── hitl/                   →  Human-in-the-Loop Resolver
 │   │   ├── escalation.py       →  Escalation creation + context retrieval
@@ -184,7 +184,7 @@ UserQuery / PortalEvent
         ▼
   ┌─────┴──────┐
   │  Rail A    │  Gemma 4 (local LLM) + RAG retrieval
-  │  Rail B    │  Deterministic Rule Engine (offline)
+  │  Rail B    │  ML Compliance Predictor (HistGradientBoosting, offline)
   └─────┬──────┘
         │  compare confidence delta
         ▼

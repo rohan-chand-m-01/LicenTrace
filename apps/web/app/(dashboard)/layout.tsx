@@ -24,7 +24,8 @@ import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useWebSocket } from "@/hooks/useWebSocket";
 import { useSSE } from "@/hooks/useSSE";
-import { createApiClient } from "@/lib/api-client";
+import { API_ROOT, createApiClient, WS_URL } from "@/lib/api-client";
+import { WorkspacePreview } from "@/components/compliance/WorkspacePreview";
 import { RetriggerBanner } from "@/components/compliance/RetriggerBanner";
 import { CommandPalette } from "@/components/compliance/CommandPalette";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -80,13 +81,53 @@ function ConnectionStatusIndicator({ connected }: { connected: boolean }) {
 }
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  // Hosted visitors choose whether to contact a service on their own computer.
+  const [connected, setConnected] = useState(Boolean(process.env.NEXT_PUBLIC_API_URL));
+  const [connecting, setConnecting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname)) {
+      setConnected(true);
+    }
+  }, []);
+
+  async function connectLocal() {
+    setConnecting(true);
+    setError(null);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    try {
+      const response = await fetch(`${API_ROOT}/v1/health`, {
+        cache: "no-store",
+        redirect: "error",
+        signal: controller.signal,
+      });
+      if (!response.ok || (await response.json()).status !== "ok") throw new Error();
+      setConnected(true);
+    } catch {
+      setError("Could not reach LicenTrace. Check that the API is running, this site is allowed in WEB_ORIGINS and your browser permits local network access.");
+    } finally {
+      clearTimeout(timer);
+      setConnecting(false);
+    }
+  }
+
+  return connected ? (
+    <ConnectedDashboard>{children}</ConnectedDashboard>
+  ) : (
+    <WorkspacePreview onConnect={connectLocal} connecting={connecting} error={error} />
+  );
+}
+
+function ConnectedDashboard({ children }: { children: React.ReactNode }) {
   const { toast } = useToast();
   const { getToken } = useApiAuth();
   const pathname = usePathname();
   const router = useRouter();
   const api = useMemo(() => createApiClient({ getToken }), [getToken]);
-  const ws = useWebSocket({ url: process.env.NEXT_PUBLIC_WS_URL || "ws://localhost:8001/ws/retrigger" });
-  const sse = useSSE({ url: process.env.NEXT_PUBLIC_API_URL ? `${process.env.NEXT_PUBLIC_API_URL}/v1/events` : "http://localhost:8001/v1/events" });
+  const ws = useWebSocket({ url: WS_URL });
+  const sse = useSSE({ url: `${API_ROOT}/v1/events` });
 
   const [badges, setBadges] = useState<{ alerts: number; hitl: number }>({ alerts: 0, hitl: 0 });
   const [lastToastEvent, setLastToastEvent] = useState<string | null>(null);

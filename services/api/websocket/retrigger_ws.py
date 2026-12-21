@@ -52,6 +52,7 @@ from fastapi import APIRouter, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import StreamingResponse
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from services.api.config import settings
 
 try:
     from database import ComplianceAlert
@@ -189,6 +190,10 @@ router = APIRouter()
 
 @router.websocket("/ws/retrigger")
 async def retrigger_ws(websocket: WebSocket) -> None:
+    origin = websocket.headers.get("origin")
+    if origin and origin not in settings.web_origins and origin != settings.api_base_url:
+        await websocket.close(code=1008)
+        return
     await manager.connect(websocket)
     try:
         await websocket.send_json({

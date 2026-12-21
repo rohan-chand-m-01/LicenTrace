@@ -158,14 +158,9 @@ function TypewriterHeading() {
 export default function LandingPage() {
   const { isSignedIn } = useApiAuth();
   const router = useRouter();
-  const [mounted, setMounted] = useState(false);
-
   useEffect(() => {
-    setMounted(true);
     if (isSignedIn) router.replace("/compliance-feed");
   }, [isSignedIn, router]);
-
-  if (!mounted) return null;
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-[#F6F9FC] text-[#0A2540] selection:bg-[#635BFF]/20">
@@ -180,29 +175,28 @@ export default function LandingPage() {
           <div className="flex items-center gap-8">
             {/* Logo */}
             <Link href="/" aria-label="LicenTrace home" className="flex items-center">
-              <BrandLogo className="w-[150px]" />
+              <BrandLogo className="w-[118px] sm:w-[150px]" />
             </Link>
             {/* Nav Links */}
             <div className="hidden md:flex items-center gap-6">
-              {["Products", "Solutions", "Developers", "Pricing"].map((item) => (
-                <span key={item} className="text-[15px] font-medium text-[#425466] hover:text-[#0A2540] transition-colors cursor-pointer">
+              {Object.entries({ Features: "#features", Stories: "#testimonials", Developers: "#developers" }).map(([item, href]) => (
+                <a key={item} href={href} className="text-[15px] font-medium text-[#425466] hover:text-[#0A2540] transition-colors">
                   {item}
-                </span>
+                </a>
               ))}
             </div>
           </div>
           <div className="flex items-center gap-3">
+            {process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && (
+              <Link href="/sign-in" className="hidden sm:block px-4 py-2 text-[15px] font-medium text-[#425466]">
+                Sign in
+              </Link>
+            )}
             <Link
               href="/dashboard"
-              className="px-4 py-2 text-[15px] font-medium text-[#425466] hover:text-[#0A2540] transition-colors"
+              className="stripe-btn-primary inline-flex items-center gap-1.5 text-[14px] px-3 sm:px-5 py-2.5"
             >
-              Sign in
-            </Link>
-            <Link
-              href="/dashboard"
-              className="stripe-btn-primary inline-flex items-center gap-1.5 text-[14px] px-5 py-2.5"
-            >
-              Enter Dashboard
+              Dashboard
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -236,14 +230,14 @@ export default function LandingPage() {
                 href="/dashboard"
                 className="stripe-btn-primary inline-flex items-center gap-2 text-[16px] px-8 py-3.5 shadow-lg shadow-[#635BFF]/25 hover:shadow-[#635BFF]/40"
               >
-                Start now
+                Explore dashboard
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <a
                 href="#features"
                 className="stripe-btn-secondary inline-flex items-center gap-2 text-[16px] px-8 py-3.5"
               >
-                Contact sales
+                See features
                 <ArrowRight className="h-4 w-4" />
               </a>
             </div>
@@ -259,7 +253,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── Stats / KPI Metric Cards ──────────────────── */}
-      <section className="relative z-10 max-w-7xl mx-auto px-6 py-12">
+      <section id="features" className="relative z-10 max-w-7xl mx-auto px-6 py-12 scroll-mt-20">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <MetricCard
             label="REGULATORY DOMAINS"
@@ -270,7 +264,7 @@ export default function LandingPage() {
           <MetricCard
             label="REGULATORY PORTALS"
             value={4}
-            suffix=" Connected"
+            suffix=" Supported"
             trend={{ value: "GSTN · EPFO · FSSAI · PT", isPositive: true, label: "local source monitor" }}
           />
           <MetricCard
@@ -307,7 +301,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── Dark Section (Stripe-style contrast) ──────── */}
-      <section className="relative z-10 bg-[#0A2540] py-24 overflow-hidden">
+      <section id="developers" className="relative z-10 bg-[#0A2540] py-24 overflow-hidden">
         {/* Mesh gradient on dark */}
         <div className="absolute inset-0 opacity-40">
           <div className="absolute top-0 right-0 w-[40vw] h-[60vh] bg-gradient-radial from-[#635BFF]/20 to-transparent blur-3xl" />
@@ -331,7 +325,7 @@ export default function LandingPage() {
                 href="/dashboard"
                 className="mt-8 inline-flex items-center gap-2 text-[15px] font-semibold text-[#00D4FF] hover:text-white transition-colors"
               >
-                Read the docs <ArrowRight className="h-4 w-4" />
+                Open the workspace <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
 
@@ -407,14 +401,13 @@ export default function LandingPage() {
       {/* ── Footer ───────────────────────────────────── */}
       <footer className="relative z-10 border-t border-black/[0.04] bg-white/50">
         <div className="max-w-7xl mx-auto px-6 py-12">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap gap-4 items-center justify-between">
             <div className="flex items-center gap-3">
               <BrandLogo className="w-[130px]" />
               <span className="text-[13px] text-[#425466]">· Open Source · 2026</span>
             </div>
             <div className="flex items-center gap-2 text-[13px] text-[#425466]">
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-dot-pulse" />
-              All systems operational
+              Not tax advice. Verify with a Chartered Accountant.
             </div>
           </div>
         </div>

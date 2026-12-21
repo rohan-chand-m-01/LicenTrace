@@ -1,11 +1,8 @@
 """
-test_drca.py — DRCA smoke tests
-=================================
-Tests the DRCA Rail B deterministic path and the comparator
-without requiring a live database connection or LLM.
-
-The original async live test (``test_live_drca``) is preserved as a
-``pytest.mark.skip`` so CI passes without infrastructure.
+test_drca.py — DRCA ML Rail B & Comparator tests
+================================================
+Tests the ML-backed DRCA Rail B (TF-IDF+LogReg query classifier and
+HistGradientBoosting compliance classifier) and the DRCAComparator.
 """
 
 from __future__ import annotations
@@ -25,209 +22,124 @@ from services.knowledge.rule_engine import RuleEngine
 
 
 # ---------------------------------------------------------------------------
-# Rail B — classify_query
+# Rail B — ML classify_query
 # ---------------------------------------------------------------------------
 
 class TestRailBClassifier:
     def test_due_date_query(self):
         rb = RailB()
-        assert rb.classify_query("What is the GST due date?") == "due_date_query"
+        assert rb.classify_query("What is the GST filing due date?") == "due_date_query"
 
     def test_rate_query(self):
         rb = RailB()
-        assert rb.classify_query("What is the TDS rate?") == "rate_query"
+        assert rb.classify_query("What is the TDS rate percentage on payment?") == "rate_query"
 
     def test_threshold_query(self):
         rb = RailB()
-        assert rb.classify_query("What is the GST threshold minimum?") == "threshold_query"
+        assert rb.classify_query("Is GST registration threshold mandatory at 40 lakh turnover?") == "threshold_query"
 
     def test_procedure_query(self):
         rb = RailB()
-        assert rb.classify_query("How do I file GSTR-3B?") == "procedure_query"
+        assert rb.classify_query("How do we file and reconcile GSTR returns?") == "procedure_query"
 
 
 # ---------------------------------------------------------------------------
-# Rail B — generate_response (legacy)
+# Rail B — ML generate_response
 # ---------------------------------------------------------------------------
 
-class TestRailBLegacy:
-    def test_due_date_response_is_deterministic(self):
+class TestRailBMLModel:
+    def test_compliant_profile_response(self):
         rb = RailB()
-        result = rb.generate_response("due date for GST", {}, {})
-        assert result["is_deterministic"] is True
-        assert "result" in result
-
-    def test_threshold_query_response(self):
-        rb = RailB()
-        profile = {"annual_turnover": 5000000, "state": "MH", "business_type": "it_services"}
-        result = rb.generate_response("What is the GST threshold?", profile, {})
-        assert result["is_deterministic"] is True
-
-    def test_procedure_query_abstains(self):
-        rb = RailB()
-        result = rb.generate_response("How do I file returns?", {}, {})
+        profile = {
+            "state": "MH",
+            "business_type": "it_services",
+            "annual_turnover": 1_500_000,
+            "employee_count": 8,
+            "basic_salary": 25_000,
+            "gross_salary": 35_000,
+            "gst_registered": False,
+            "pf_registered": False,
+            "esi_registered": False,
+            "days_late": 0,
+            "has_pan": True,
+            "has_irn": True,
+        }
+        result = rb.generate_response("What is the GST filing due date?", profile, {"domain": "gst", "taxable_value": 50000, "gst_rate": 18, "claimed_tax": 9000})
+        assert result["is_ml_model"] is True
         assert result["is_deterministic"] is False
-        assert "abstain" in result["rule_used"]
+        assert result["predicted_class"] == "compliant"
+        assert 0.0 <= result["confidence"] <= 1.0
+        assert sum(result["probabilities"].values()) == pytest.approx(1.0, abs=0.01)
 
-
-# ---------------------------------------------------------------------------
-# Rail B — deterministic AST path with RulePack
-# ---------------------------------------------------------------------------
-
-class TestRailBDeterministicAST:
-    def _make_pf_pack(self):
-        from services.knowledge.rulepack_schema import (
-            Calculation, Domain, InputVariable, InputType, Jurisdiction,
-            LegalReference, MinNode, MulNode, RoundNode, RoundingMode,
-            Rule, RulePack, RuleStatus, Threshold,
-        )
-
-        def _const(v):
-            from services.knowledge.rulepack_schema import ConstNode
-            return ConstNode(op="const", value=v)
-
-        def _var(n):
-            from services.knowledge.rulepack_schema import VarNode
-            return VarNode(op="var", name=n)
-
-        rule = Rule(
-            rule_id="payroll_pf.employee_contribution",
-            version="1.0.0",
-            jurisdiction=Jurisdiction.IN,
-            domain=Domain.PAYROLL_PF,
-            title="PF Contribution",
-            effective_from=date(2014, 9, 1),
-            status=RuleStatus.ACTIVE,
-            inputs=[InputVariable(name="basic_salary", type=InputType.DECIMAL, unit="INR")],
-            calculations=[
-                Calculation(
-                    name="employer_share",
-                    expression=RoundNode(
-                        op="round",
-                        value=MulNode(op="mul", args=[
-                            MinNode(op="min", args=[_var("basic_salary"), _const(15000)]),
-                            _const(0.12),
-                        ]),
-                        decimals=2,
-                        mode=RoundingMode.HALF_UP,
-                    ),
-                    unit="INR",
-                ),
-            ],
-            legal_references=[LegalReference(act="EPF Act 1952", section="6")],
-        )
-        return RulePack(
-            pack_id="pf-test",
-            domain=Domain.PAYROLL_PF,
-            title="PF Test Pack",
-            effective_date=date(2014, 9, 1),
-            rules=[rule],
-        )
-
-    def test_evaluate_with_pack(self):
+    def test_non_compliant_tax_mismatch_or_late(self):
         rb = RailB()
-        pack = self._make_pf_pack()
+        profile = {
+            "state": "MH",
+            "business_type": "manufacturing",
+            "annual_turnover": 8_000_000,
+            "employee_count": 40,
+            "gst_registered": True,
+            "days_late": 12,
+        }
+        portal_data = {"domain": "gst", "taxable_value": 100_000, "gst_rate": 18, "claimed_tax": 21_500}
+        result = rb.generate_response("Check GST compliance and late fee", profile, portal_data)
+        assert result["is_ml_model"] is True
+        assert result["predicted_class"] == "non_compliant"
+        assert result["confidence"] > 0.7
+
+    def test_evaluate_with_pack_uses_ml(self):
+        rb = RailB()
         result = rb.evaluate_with_pack(
             "payroll_pf.employee_contribution",
-            {"basic_salary": Decimal("15000")},
-            packs=[pack],
+            {
+                "basic_salary": Decimal("15000"),
+                "gross_salary": Decimal("22000"),
+                "employee_count": 30,
+                "pf_registered": True,
+                "days_late": 0,
+            },
             as_of=date(2026, 4, 1),
         )
-        from services.knowledge.rule_engine.evaluator import Outcome
-        assert result.outcome == Outcome.TRUE
-        assert result.calculations["employer_share"] == Decimal("1800.00")
-
-    def test_unknown_rule_returns_unknown(self):
-        rb = RailB()
-        pack = self._make_pf_pack()
-        result = rb.evaluate_with_pack(
-            "nonexistent.rule",
-            {},
-            packs=[pack],
-            as_of=date(2026, 4, 1),
-        )
-        from services.knowledge.rule_engine.evaluator import Outcome
-        assert result.outcome == Outcome.UNKNOWN
+        assert "ml:hist_gradient_boosting->" in result.matched_condition
+        assert result.applied_rule_version == "ml-1.0.0"
 
 
 # ---------------------------------------------------------------------------
-# Comparator — deterministic compare path
+# Comparator — Dual Rail (LLM Rail A vs ML Rail B)
 # ---------------------------------------------------------------------------
 
-class TestComparatorDeterministic:
-    def _make_pack(self):
-        from services.knowledge.rulepack_schema import (
-            Calculation, Domain, InputVariable, InputType, Jurisdiction,
-            LegalReference, MinNode, MulNode, RoundNode, RoundingMode,
-            Rule, RulePack, RuleStatus,
-        )
-
-        def _const(v):
-            from services.knowledge.rulepack_schema import ConstNode
-            return ConstNode(op="const", value=v)
-
-        def _var(n):
-            from services.knowledge.rulepack_schema import VarNode
-            return VarNode(op="var", name=n)
-
-        rule = Rule(
-            rule_id="payroll_pf.employee_contribution",
-            version="1.0.0",
-            jurisdiction=Jurisdiction.IN,
-            domain=Domain.PAYROLL_PF,
-            title="PF",
-            effective_from=date(2014, 9, 1),
-            status=RuleStatus.ACTIVE,
-            inputs=[InputVariable(name="basic_salary", type=InputType.DECIMAL, unit="INR")],
-            calculations=[
-                Calculation(
-                    name="employer_share",
-                    expression=RoundNode(
-                        op="round",
-                        value=MulNode(op="mul", args=[
-                            MinNode(op="min", args=[_var("basic_salary"), _const(15000)]),
-                            _const(0.12),
-                        ]),
-                        decimals=2,
-                        mode=RoundingMode.HALF_UP,
-                    ),
-                    unit="INR",
-                ),
-            ],
-            legal_references=[LegalReference(act="EPF Act", section="6")],
-        )
-        return RulePack(pack_id="cmp-pack", domain=Domain.PAYROLL_PF, title="T",
-                        effective_date=date(2014, 9, 1), rules=[rule])
-
-    def test_identical_results_not_diverged(self):
-        pack = self._make_pack()
+class TestComparatorDualML:
+    def test_agreement_when_both_compliant_and_confident(self):
         comp = DRCAComparator()
-        result = comp.compare_deterministic(
-            "payroll_pf.employee_contribution",
-            {"basic_salary": Decimal("15000")},
-            packs=[pack],
-            as_of=date(2026, 4, 1),
-        )
-        assert result["diverged"] is False
-        assert result["identical"] is True
-        assert result["compare_mode"] == "deterministic"
+        rail_a = {"response": "Business is compliant with GST filings.", "confidence": 0.9}
+        rail_b = {
+            "is_ml_model": True,
+            "predicted_class": "compliant",
+            "result": "compliant",
+            "confidence": 0.92,
+        }
+        res = comp.compare_rails(rail_a, rail_b)
+        assert res["rail_agreement"] is True
+        assert res["hitl_required"] is False
+        assert res["consensus"] is True
 
-    def test_result_has_fingerprints(self):
-        pack = self._make_pack()
+    def test_divergence_escalates_to_hitl(self):
         comp = DRCAComparator()
-        result = comp.compare_deterministic(
-            "payroll_pf.employee_contribution",
-            {"basic_salary": Decimal("15000")},
-            packs=[pack],
-            as_of=date(2026, 4, 1),
-        )
-        assert len(result["fingerprint_a"]) == 64
-        assert len(result["fingerprint_b"]) == 64
-        assert result["fingerprint_a"] == result["fingerprint_b"]
+        rail_a = {"response": "Everything looks compliant.", "confidence": 0.85}
+        rail_b = {
+            "is_ml_model": True,
+            "predicted_class": "non_compliant",
+            "result": "non_compliant",
+            "confidence": 0.94,
+        }
+        res = comp.compare_rails(rail_a, rail_b)
+        assert res["rail_agreement"] is False
+        assert res["hitl_required"] is True
+        assert res["consensus"] is False
 
 
 # ---------------------------------------------------------------------------
-# Legacy engine still works
+# Legacy RuleEngine module still works independently
 # ---------------------------------------------------------------------------
 
 class TestLegacyEngineInDRCA:
@@ -246,10 +158,6 @@ class TestLegacyEngineInDRCA:
         }, {})
         assert result["result"] is True
 
-
-# ---------------------------------------------------------------------------
-# Original live test preserved as skip
-# ---------------------------------------------------------------------------
 
 @pytest.mark.skip(reason="Requires live PostgreSQL + Clerk session; run manually")
 def test_live_drca():

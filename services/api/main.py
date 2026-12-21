@@ -4,9 +4,10 @@ import networkx as nx
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
+from fastapi.responses import JSONResponse
 
 from starlette.middleware.base import BaseHTTPMiddleware
+from config import settings
 from database import Base, engine, AsyncSessionLocal, Business
 from routers.admin import router as admin_router
 from routers.assistant import router as assistant_router
@@ -34,17 +35,22 @@ import os
 
 app = FastAPI(title="LicenTrace AI API", version="0.1.0")
 
-# CORS middleware must be added first (outermost layer)
+# Reject requests from other websites before they can change local data.
+@app.middleware("http")
+async def check_web_origin(request, call_next):
+    origin = request.headers.get("origin")
+    if origin and origin not in settings.web_origins and origin != settings.api_base_url:
+        return JSONResponse(status_code=403, content={"detail": "Origin not allowed"})
+    return await call_next(request)
+
+
+app.add_middleware(BaseHTTPMiddleware, dispatch=clerk_auth_middleware)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=[*settings.web_origins, settings.api_base_url],
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-# Auth middleware added after CORS (innermost layer, processed first for non-preflight requests)
-app.add_middleware(BaseHTTPMiddleware, dispatch=clerk_auth_middleware)
 
 
 @app.on_event("startup")
@@ -127,6 +133,3 @@ async def health() -> dict[str, str]:
 async def health_v1() -> dict[str, str]:
     """Versioned health alias — identical response to /health."""
     return {"status": "ok", "timestamp": datetime.now(timezone.utc).isoformat()}
-
-
-app.mount("/static", StaticFiles(directory="."), name="static")

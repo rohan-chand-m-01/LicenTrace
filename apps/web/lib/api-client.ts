@@ -2,6 +2,9 @@
 
 import { toast } from "@/hooks/use-toast";
 
+export const API_ROOT = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8001").replace(/\/$/, "");
+export const WS_URL = process.env.NEXT_PUBLIC_WS_URL || `${API_ROOT.replace(/^http/, "ws")}/ws/retrigger`;
+
 type GetToken = (options?: { template?: string }) => Promise<string | null>;
 
 type ApiClientOptions = {
@@ -55,7 +58,7 @@ function safeJsonParse(input: string): unknown | null {
 }
 
 export function createApiClient({ baseUrl, getToken }: ApiClientOptions) {
-  const root = baseUrl ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8001";
+  const root = baseUrl ?? API_ROOT;
   const join = (path: string) => `${root.replace(/\/$/, "")}${path.startsWith("/") ? "" : "/"}${path}`;
 
   return {
