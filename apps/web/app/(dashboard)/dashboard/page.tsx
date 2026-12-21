@@ -2,8 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { useApiAuth } from "@/lib/use-api-auth";
-import { useContext, useEffect, useMemo, useState } from "react";
-import { LiveWorkspaceContext } from "@/lib/workspace-mode";
+import { useEffect, useMemo, useState } from "react";
 import { createApiClient, WS_URL } from "@/lib/api-client";
 import { useWebSocket } from "@/hooks/useWebSocket";
 import { useAuditTrail } from "@/hooks/useAuditTrail";
@@ -14,9 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfidenceScore } from "@/components/compliance/ConfidenceScore";
 import { AgentStatusPanel } from "@/components/agents/AgentStatusPanel";
-import { DashboardWelcome } from "@/components/compliance/DashboardWelcome";
-import { SampleObligations, sampleObligations } from "@/components/compliance/SampleObligations";
-import { Eye, Zap, ClipboardCheck, TrendingUp, AlertTriangle, CheckCircle2, Shield, ArrowUpRight, Building2, Clock } from "lucide-react";
+import { Eye, Zap, ClipboardCheck, TrendingUp, AlertTriangle, CheckCircle2, Shield, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
 type BusinessRow = {
@@ -53,76 +50,6 @@ function getAgentColor(name: string): string {
 }
 
 export default function DashboardPage() {
-  const live = useContext(LiveWorkspaceContext);
-  return live ? <LiveDashboard /> : <SampleDashboard />;
-}
-
-const sampleBusinesses = Array.from(new Set(sampleObligations.map((item) => item.business)), (name) => {
-  const obligations = sampleObligations.filter((item) => item.business === name);
-  return {
-    name,
-    domains: obligations.map((item) => item.domain).sort().join(", "),
-    compliant: obligations.filter((item) => item.status === "Compliant").length,
-    pending: obligations.filter((item) => item.status === "Pending").length,
-    overdue: obligations.filter((item) => item.status === "Overdue").length,
-  };
-});
-
-const sampleMetrics = [
-  { label: "Businesses", count: sampleBusinesses.length, Icon: Building2, color: "bg-indigo-50 text-indigo-700" },
-  { label: "Compliant", count: sampleObligations.filter((item) => item.status === "Compliant").length, Icon: CheckCircle2, color: "bg-emerald-50 text-emerald-700" },
-  { label: "Pending", count: sampleObligations.filter((item) => item.status === "Pending").length, Icon: Clock, color: "bg-amber-50 text-amber-800" },
-  { label: "Overdue", count: sampleObligations.filter((item) => item.status === "Overdue").length, Icon: AlertTriangle, color: "bg-rose-50 text-rose-700" },
-];
-
-function SampleDashboard() {
-  return (
-    <div className="space-y-6">
-      <DashboardWelcome sample />
-      <section aria-label="Compliance summary" className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        {sampleMetrics.map(({ label, count, Icon, color }) => (
-          <Card key={label} className="rounded-2xl border-slate-200 bg-white p-4 sm:p-5">
-            <div className={`inline-flex rounded-xl p-2.5 ${color}`}>
-              <Icon className="h-4 w-4" aria-hidden="true" />
-            </div>
-            <p className="mt-3 text-2xl font-bold tabular-nums text-[#0A2540] sm:text-3xl">{count}</p>
-            <h2 className="mt-1 text-sm font-medium text-[#425466]">{label}</h2>
-          </Card>
-        ))}
-      </section>
-      <Card id="businesses" className="scroll-mt-32 rounded-2xl border-slate-200 bg-white p-4 sm:p-5">
-        <h2 className="mb-4 text-lg font-semibold">Business compliance</h2>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="text-xs text-[#425466]">
-              <tr className="border-b border-slate-100">
-                <th scope="col" className="pb-3 pr-4">Business</th>
-                <th scope="col" className="hidden pb-3 pr-4 sm:table-cell">Domains</th>
-                <th scope="col" className="pb-3 pr-3 text-right">Compliant</th>
-                <th scope="col" className="pb-3 pr-3 text-right">Pending</th>
-                <th scope="col" className="pb-3 text-right">Overdue</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {sampleBusinesses.map((business) => (
-                <tr key={business.name}>
-                  <th scope="row" className="py-3 pr-4 font-medium">{business.name}</th>
-                  <td className="hidden pr-4 text-[#425466] sm:table-cell">{business.domains}</td>
-                  <td className="pr-3 text-right tabular-nums text-emerald-700">{business.compliant}</td>
-                  <td className="pr-3 text-right tabular-nums text-amber-800">{business.pending}</td>
-                  <td className="text-right tabular-nums text-rose-700">{business.overdue}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Card>
-      <SampleObligations />
-    </div>
-  );
-}
-
-function LiveDashboard() {
   const { getToken } = useApiAuth();
   const api = useMemo(() => createApiClient({ getToken }), [getToken]);
   const ws = useWebSocket({ url: WS_URL });
@@ -172,7 +99,21 @@ function LiveDashboard() {
 
   return (
     <div className="space-y-6">
-      <DashboardWelcome />
+      {/* Welcome Banner */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#635BFF] to-[#7A73FF] p-6 shadow-lg shadow-[#635BFF]/10 animate-fade-in-up">
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute inset-0 bg-[repeating-linear-gradient(45deg,rgba(255,255,255,0.04)_0px,rgba(255,255,255,0.04)_1px,transparent_1px,transparent_30px)]" />
+        </div>
+        <div className="relative flex items-center justify-between">
+          <div>
+            <h1 className="text-[22px] font-bold text-white">Welcome to your compliance workspace</h1>
+            <p className="text-[14px] text-white/70 mt-1">Monitor obligations, review regulatory updates, and manage filing readiness from one workspace.</p>
+          </div>
+          <Link href="/obligation-graph" className="inline-flex items-center gap-2 px-5 py-2.5 bg-white/15 backdrop-blur-sm border border-white/20 text-white text-[13px] font-semibold rounded-full hover:bg-white/25 transition-all">
+            View obligations <ArrowUpRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      </div>
 
       {/* ─── ROW 1: Agent Status Panel ─── */}
       <div className="animate-fade-in-up">

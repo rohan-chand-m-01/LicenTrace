@@ -9,12 +9,11 @@ export type WebSocketEvent = {
 
 type UseWebSocketOptions = {
   url: string;
-  enabled?: boolean;
   reconnectDelayMs?: number;
   maxReconnectDelayMs?: number;
 };
 
-export function useWebSocket({ url, enabled = true, reconnectDelayMs = 800, maxReconnectDelayMs = 8000 }: UseWebSocketOptions) {
+export function useWebSocket({ url, reconnectDelayMs = 800, maxReconnectDelayMs = 8000 }: UseWebSocketOptions) {
   const [isConnected, setIsConnected] = useState(false);
   const [lastEvent, setLastEvent] = useState<WebSocketEvent | null>(null);
   const [eventHistory, setEventHistory] = useState<WebSocketEvent[]>([]);
@@ -70,17 +69,12 @@ export function useWebSocket({ url, enabled = true, reconnectDelayMs = 800, maxR
   }, [url, clearReconnectTimer, reconnectDelayMs, maxReconnectDelayMs]);
 
   useEffect(() => {
-    if (!enabled) return;
     connect();
     return () => {
       clearReconnectTimer();
-      const socket = wsRef.current;
-      if (socket) {
-        socket.onclose = null;
-        socket.close();
-      }
+      wsRef.current?.close();
     };
-  }, [enabled, connect, clearReconnectTimer]);
+  }, [connect, clearReconnectTimer]);
 
   const api = useMemo(
     () => ({

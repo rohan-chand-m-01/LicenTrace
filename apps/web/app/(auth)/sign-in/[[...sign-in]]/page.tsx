@@ -1,10 +1,10 @@
+"use client";
+
 import { SignIn } from "@clerk/nextjs";
 import { BrandLogo } from "@/components/BrandLogo";
-import { redirect } from "next/navigation";
+import Link from "next/link";
 
 export default function SignInPage() {
-  if (!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) redirect("/dashboard");
-
   return (
     <div className="min-h-screen bg-[#0f1117] text-white flex items-center justify-center px-6">
       <div className="w-full max-w-md">
@@ -15,7 +15,16 @@ export default function SignInPage() {
           </p>
         </div>
         <div className="rounded-xl border border-white/10 bg-white/5 p-4 shadow-2xl">
-          <SignIn forceRedirectUrl="/dashboard" />
+          {process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ? (
+            <SignIn />
+          ) : (
+            <div className="space-y-4 text-center text-sm text-white/70">
+              <p>Sign-in is not configured in this local workspace.</p>
+              <Link className="inline-flex rounded-lg bg-white/10 px-4 py-2 font-medium text-white hover:bg-white/15" href="/dashboard">
+                Continue to dashboard
+              </Link>
+            </div>
+          )}
         </div>
       </div>
     </div>

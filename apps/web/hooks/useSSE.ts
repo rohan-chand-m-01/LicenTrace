@@ -11,7 +11,6 @@ export type SSEEvent = {
 
 type UseSSEOptions = {
   url: string;
-  enabled?: boolean;
   reconnectDelayMs?: number;
   maxReconnectDelayMs?: number;
 };
@@ -20,7 +19,7 @@ type UseSSEOptions = {
  * SSE (Server-Sent Events) hook with Last-Event-ID auto-reconnect.
  * Consumes /v1/events from the unified event bus.
  */
-export function useSSE({ url, enabled = true, reconnectDelayMs = 1000, maxReconnectDelayMs = 10000 }: UseSSEOptions) {
+export function useSSE({ url, reconnectDelayMs = 1000, maxReconnectDelayMs = 10000 }: UseSSEOptions) {
   const [isConnected, setIsConnected] = useState(false);
   const [lastEvent, setLastEvent] = useState<SSEEvent | null>(null);
   const [eventHistory, setEventHistory] = useState<SSEEvent[]>([]);
@@ -108,13 +107,12 @@ export function useSSE({ url, enabled = true, reconnectDelayMs = 1000, maxReconn
   }, [url, clearReconnectTimer, reconnectDelayMs, maxReconnectDelayMs]);
 
   useEffect(() => {
-    if (!enabled) return;
     connect();
     return () => {
       clearReconnectTimer();
       esRef.current?.close();
     };
-  }, [enabled, connect, clearReconnectTimer]);
+  }, [connect, clearReconnectTimer]);
 
   return {
     lastEvent,
